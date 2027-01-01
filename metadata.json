@@ -1,0 +1,6 @@
+{
+  "name": "ቤንች ሸኮ ትራፊክ",
+  "description": "የቤንች ሸኮ ዞን የትራፊክ ደንብ መረጃ አያያዝ ስርዓት — 100% Offline፣ የቅጣት ፓድና የክፍያ ደረሰኝ ርክክብ፣ ደንብ ቁጥር 557/2016 ዓ.ም.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

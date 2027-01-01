@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer civic authority shield -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,23 L78,32 L78,52 C78,67.5 67.5,79.5 54,85 C40.5,79.5 30,67.5 30,52 L30,32 Z" />
+    <!-- Inner teal shield fill -->
+    <path
+        android:fillColor="#0F766E"
+        android:pathData="M54,28 L73,35.2 L73,51.5 C73,64.2 64.5,74.2 54,79 C43.5,74.2 35,64.2 35,51.5 L35,35.2 Z" />
+    <!-- Stylized highway road ribbon inside shield -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M48,46 L60,46 L67,71 C63,74.5 58.6,77 54,79 C49.4,77 45,74.5 41,71 Z" />
+    <!-- Dashed center lane markings -->
+    <path
+        android:fillColor="#5EEAD4"
+        android:pathData="M52.7,48.5 L55.3,48.5 L55.7,54 L52.3,54 Z" />
+    <path
+        android:fillColor="#5EEAD4"
+        android:pathData="M52.1,58 L55.9,58 L56.4,65 L51.6,65 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51.3,69 L56.7,69 L57.2,76.2 L50.8,76.2 Z" />
+    <!-- Traffic signal / emblem crest at top of shield -->
+    <path
+        android:fillColor="#FCD34D"
+        android:pathData="M54,32.5 A5.2,5.2 0 1,1 53.99,32.5 Z" />
+    <path
+        android:fillColor="#5EEAD4"
+        android:pathData="M44,37.8 A2.7,2.7 0 1,1 43.99,37.8 Z" />
+    <path
+        android:fillColor="#FDA4AF"
+        android:pathData="M64,37.8 A2.7,2.7 0 1,1 63.99,37.8 Z" />
+</vector>

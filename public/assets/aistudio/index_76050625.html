@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>የቤንች ሸኮ ዞን የትራፊክ ደንብ መረጃ አያያዝ ስርዓት</title>
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-2: #F8FAFC;
+      --ink: #0F172A;
+      --ink-2: #334155;
+      --mute: #64748B;
+      --border: #CBD5E1;
+      --border-light: #E2E8F0;
+      --accent: #0F766E;
+      --accent-hover: #115E59;
+      --accent-soft: #CCFBF1;
+      --accent-text: #115E59;
+      --blue: #1D4ED8;
+      --blue-soft: #DBEAFE;
+      --danger: #BE123C;
+      --danger-soft: #FFE4E6;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --ok: #047857;
+      --ok-soft: #D1FAE5;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans Ethiopic", "Ebrima", "Nyala", "Abyssinica SIL", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+
+    .topbar {
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 16.5px; font-weight: 800; line-height: 1.25; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: #CBD5E1; }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .scope-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .scope-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 8px 20px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--accent-text); background: var(--surface-2); }
+    .tab-btn.active {
+      color: var(--accent-text);
+      border-bottom-color: var(--accent);
+      background: var(--surface-2);
+    }
+    .badge {
+      display: inline-block;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      background: var(--border-light);
+      color: var(--ink-2);
+    }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.accent { background: var(--accent-soft); color: var(--accent-text); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); }
+
+    .container { max-width: 1340px; margin: 0 auto; padding: 18px 20px 60px; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-2); border-color: #94A3B8; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-blue { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+    .btn-blue:hover { background: #1E40AF; border-color: #1E40AF; }
+    .btn-danger { background: var(--danger-soft); border-color: #FDA4AF; color: var(--danger); }
+    .btn-danger:hover { background: #FECDD3; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; border-radius: 6px; }
+    .btn-dark { background: #1E293B; border-color: #334155; color: #FFFFFF; }
+    .btn-dark:hover { background: #334155; }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+    label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--mute); font-weight: 700; margin-bottom: 4px; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+    .kpi-sub { font-size: 11.5px; color: var(--mute); margin-top: 4px; }
+    .kpi.accent { border-top: 3px solid var(--accent); }
+    .kpi.blue { border-top: 3px solid var(--blue); }
+    .kpi.warn { border-top: 3px solid var(--warn); }
+    .kpi.danger { border-top: 3px solid var(--danger); }
+    .kpi.ok { border-top: 3px solid var(--ok); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .panel-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); }
+
+    .search-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .search-box { position: relative; flex: 1 1 280px; }
+    .search-box input { padding-left: 14px; padding-right: 68px; font-size: 14.5px; height: 42px; }
+    .kbd-hint {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mute);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th {
+      text-align: left;
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 9px 9px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td { padding: 9px 9px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+    tbody tr:hover td { background: #F0FDFA; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .actions-cell { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .pad-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      background: var(--surface-2);
+    }
+    .pad-card.receipt-card { border-left: 4px solid var(--blue); }
+    .pad-card.ticket-card { border-left: 4px solid var(--accent); }
+    .pad-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .sheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; margin-top: 10px; }
+    .sheet-tile {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .sheet-tile.used { background: var(--ok-soft); border-color: #6EE7B7; color: var(--ok); }
+    .sheet-tile.used-blue { background: var(--blue-soft); border-color: #93C5FD; color: var(--blue); }
+    .sheet-tile.unused { background: #FFFFFF; border-color: var(--border); color: var(--mute); }
+    .sheet-tile.void { background: var(--danger-soft); border-color: #FDA4AF; color: var(--danger); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-full { grid-column: 1 / -1; }
+    .section-divider {
+      grid-column: 1 / -1;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--accent-text);
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 4px;
+      margin-top: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 700px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .driver-banner {
+      background: #F0FDFA;
+      border: 1px solid #99F6E4;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .pay-breakdown {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .pay-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 14px; }
+    .pay-total { border-top: 1px solid #93C5FD; margin-top: 6px; padding-top: 6px; font-weight: 800; font-size: 16px; color: var(--blue); }
+
+    .report-sheet-head {
+      border-bottom: 2px solid #0F172A;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .sign-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .sign-line { border-bottom: 1px solid var(--ink); height: 32px; margin-bottom: 6px; }
+
+    .toast-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      border-left: 4px solid var(--accent);
+    }
+    .toast.err { border-left-color: #F43F5E; }
+
+    .hidden { display: none !important; }
+    .empty { text-align: center; padding: 26px 16px; color: var(--mute); font-size: 14px; }
+    .muted { color: var(--mute); font-size: 12px; }
+    .note-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .note-box.blue { border-left-color: var(--blue); }
+
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent-text); }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+    @media (max-width: 720px) {
+      .form-grid, .two-col, .sign-grid { grid-template-columns: 1fr; }
+      .topbar, .scope-bar, .tabs, .container { padding-left: 12px; padding-right: 12px; }
+    }
+
+    @media print {
+      .topbar, .scope-bar, .tabs, .quick-chips, .actions-cell, .btn, .toast-wrap, .no-print { display: none !important; }
+      body { background: #FFFFFF; font-size: 12px; }
+      .container { padding: 0; max-width: 100%; }
+      .panel, .kpi { box-shadow: none; border-color: #CBD5E1; break-inside: avoid; }
+      table { font-size: 11px; }
+      th, td { padding: 5px 6px; }
+    }
+  </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F766E">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">ቤ</div>
+      <div>
+        <h1>የቤንች ሸኮ ዞን የትራፊክ ደንብ መረጃ አያያዝ ስርዓት</h1>
+        <p>100% Offline • የቅጣት ፓድ እና የክፍያ ደረሰኝ ተለይተው የተደራጁ • ደንብ ቁጥር 557/2016 ዓ.ም.</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-primary" id="btnOpenViolation">+ ጥፋት መዝግብ</button>
+      <button type="button" class="btn btn-dark" id="btnQuickBackup">JSON ምትኬ</button>
+      <button type="button" class="btn btn-dark" id="btnPrint">አትም (PDF)</button>
+    </div>
+  </header>
+
+  <div class="scope-bar">
+    <div class="scope-left">
+      <label for="woredaFilter" style="margin:0;font-size:13px;">ወረዳ / ከተማ አስተዳደር፦</label>
+      <select id="woredaFilter" style="width:auto;min-width:230px;padding:6px 10px;">
+        <option value="ALL">ሁሉም (ቤንች ሸኮ ዞን ማጠቃለያ)</option>
+      </select>
+    </div>
+    <div class="muted" id="scopeHint">የሙከራ ዳታ (Demo Data) ተካትቷል — ከትክክለኛ ስራ በፊት በ«ዳታ ጥበቃ» ትር ማጽዳት ይችላሉ።</div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="search">መፈለጊያና ጥፋቶች <span class="badge accent" id="cntViolations">0</span></button>
+    <button type="button" class="tab-btn" data-tab="pads">የቅጣት ፓድ (ከ–እስከ) <span class="badge accent" id="cntPads">0</span></button>
+    <button type="button" class="tab-btn" data-tab="receipts">የክፍያ ደረሰኝ ርክክብ <span class="badge blue" id="cntReceipts">0</span></button>
+    <button type="button" class="tab-btn" data-tab="items">የተያዙ ሰነዶች <span class="badge warn" id="cntItems">0</span></button>
+    <button type="button" class="tab-btn" data-tab="sixmo">6+ ወር የሞላቸው <span class="badge danger" id="cntSixMo">0</span></button>
+    <button type="button" class="tab-btn" data-tab="summary">የዞን/ወረዳ ሪፖርት</button>
+    <button type="button" class="tab-btn" data-tab="settings">ዳታ ጥበቃና ቅንብር <span class="badge" id="cntTrash">0</span></button>
+  </nav>
+
+  <main class="container">
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- TAB 1: SEARCH & VIOLATIONS -->
+    <section id="tab-search">
+      <div class="panel">
+        <div class="search-row">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="በስም፣ መንጃ ፈቃድ፣ ታርጋ፣ ቀበሌ፣ ቦታ፣ ፓድ ወይም ደረሰኝ ቁጥር ይፈልጉ...">
+            <span class="kbd-hint">Ctrl+K</span>
+          </div>
+          <select id="payFilter" style="width:auto;min-width:155px;height:42px;">
+            <option value="ALL">ሁሉም ክፍያ ሁኔታ</option>
+            <option value="UNPAID">ያልተከፈለ ብቻ</option>
+            <option value="PAID">የተከፈለ ብቻ</option>
+          </select>
+          <button type="button" class="btn" id="btnExportViolationsCsv">CSV አውርድ</button>
+        </div>
+        <div class="quick-chips" id="quickDriverChips"></div>
+        <div id="driverSummaryBox"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ቀን</th>
+                <th>አሽከርካሪ</th>
+                <th>መንጃ ፈቃድ / ታርጋ</th>
+                <th>ወረዳ / ቀበሌ / ቦታ</th>
+                <th>የጥፋት አይነት</th>
+                <th>የቅጣት ፓድ ቁ.</th>
+                <th>የክፍያ ደረሰኝ ቁ.</th>
+                <th class="num">ነጥብ</th>
+                <th class="num">ዋና ቅጣት</th>
+                <th class="num">ወለድ</th>
+                <th class="num">ጠቅላላ</th>
+                <th>ሁኔታ</th>
+                <th>እርምጃ</th>
+              </tr>
+            </thead>
+            <tbody id="violationsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VIOLATION TICKET PADS -->
+    <section id="tab-pads" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">የቅጣት ማዘዣ ፓድ ርክክብ (ለተቆጣጣሪ — ከ / እስከ)</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" id="btnExportPadsCsv">የፓድ CSV አውርድ</button>
+            <button type="button" class="btn btn-primary" id="btnOpenPad">+ አዲስ የቅጣት ፓድ</button>
+          </div>
+        </div>
+        <div class="note-box">
+          ይህ <strong>የቅጣት ማዘዣ ፓድ</strong> ለመስክ <strong>ተቆጣጣሪ</strong> የሚሰጥ ነው። ጥፋት ሲመዘገብ የፓድ ቁጥሩ እዚህ «ተቀጥቷል» ይባላል — ነገር ግን ክፍያ መፈጸሙን የሚያረጋግጠው <strong>የክፍያ ደረሰኝ ቁጥር</strong> ብቻ ነው።
+        </div>
+        <div class="search-row">
+          <select id="padFilterStatus" style="width:auto;min-width:170px;">
+            <option value="ALL">ሁሉንም ቅጠሎች አሳይ</option>
+            <option value="used">የተቀጣበት ብቻ</option>
+            <option value="unused">ያልተቀጣበት ብቻ</option>
+            <option value="void">የተበላሸ/የተሰረዘ ብቻ</option>
+          </select>
+        </div>
+        <div id="padsContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PAYMENT RECEIPT BOOKS -->
+    <section id="tab-receipts" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">የክፍያ ደረሰኝ ርክክብ (ለገንዘብ ያዥ — ከ / እስከ)</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" id="btnExportReceiptsCsv">የደረሰኝ CSV አውርድ</button>
+            <button type="button" class="btn btn-blue" id="btnOpenReceiptBook">+ አዲስ የደረሰኝ ፓድ</button>
+          </div>
+        </div>
+        <div class="note-box blue">
+          ይህ <strong>የገንዘብ መቀበያ ደረሰኝ ርክክብ</strong> ለ<strong>ገንዘብ ያዥ / ሂሳብ ሰራተኛ</strong> የሚሰጥ ነው። አንድ ጥፋት «ተከፍሏል» የሚሆነው <strong>የክፍያ ደረሰኝ ቁጥር</strong> ሲገባ ብቻ ሲሆን፣ ቁጥሩም እዚህ በራስ-ሰር «ተከፍሎበታል» ተብሎ ይመዘገባል።
+        </div>
+        <div class="search-row">
+          <select id="receiptFilterStatus" style="width:auto;min-width:180px;">
+            <option value="ALL">ሁሉንም ቅጠሎች አሳይ</option>
+            <option value="used">ተከፍሎበታል ብቻ</option>
+            <option value="unused">ያልተጠቀመ ብቻ</option>
+            <option value="void">የተበላሸ/የተሰረዘ ብቻ</option>
+          </select>
+        </div>
+        <div id="receiptsContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CONFISCATED ITEMS -->
+    <section id="tab-items" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">የተያዘ መረጃ / ሰነድ እና ንብረት ክትትል</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="itemStatusFilter" style="width:auto;min-width:150px;">
+              <option value="ALL">ሁሉም ሁኔታ</option>
+              <option value="HELD">ተይዟል (ያልተመለሰ)</option>
+              <option value="RETURNED">ተመልሷል</option>
+            </select>
+            <button type="button" class="btn" id="btnExportItemsCsv">CSV አውርድ</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ቀን</th>
+                <th>አሽከርካሪ</th>
+                <th>ወረዳ / ቀበሌ / ቦታ</th>
+                <th>የተያዘው አይነት</th>
+                <th>ማህደር ቁጥር</th>
+                <th>የቅጣት ፓድ</th>
+                <th>የክፍያ ደረሰኝ</th>
+                <th>ሁኔታ</th>
+                <th>እርምጃ</th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 6+ MONTHS -->
+    <section id="tab-sixmo" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">ስድስት ወር የሞላቸው መዝገቦች (180+ ቀናት)</h2>
+          <button type="button" class="btn btn-primary" id="btnExportSixMoCsv">የ6+ ወር CSV አውርድ</button>
+        </div>
+        <p class="muted" style="margin-top:-6px;">ከተመዘገበበት ቀን ጀምሮ 180 ቀን (6 ወር) ወይም ከዚያ በላይ ያለፋቸው ጥፋቶች እዚህ ይለያሉ። በ<strong>ደንብ 557/2016 አንቀጽ 95(6)፣ (10)–(11)</strong> መሠረት በ6 ወር ውስጥ ያልተከፈለ ቅጣት የ<strong>6 ወር መንጃ ፈቃድ እግድ</strong> ያስከትላል።</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ቀን</th>
+                <th>ያለፈበት ቀን</th>
+                <th>አሽከርካሪ</th>
+                <th>ወረዳ / ቀበሌ / ቦታ</th>
+                <th>ጥፋት</th>
+                <th class="num">ዋና ቅጣት</th>
+                <th class="num">ወለድ</th>
+                <th class="num">ጠቅላላ</th>
+                <th>ክፍያ</th>
+                <th>ሰነድ</th>
+              </tr>
+            </thead>
+            <tbody id="sixMoBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: ZONE/WOREDA QUALITY REPORT -->
+    <section id="tab-summary" class="hidden">
+      <div class="panel">
+        <div class="report-sheet-head">
+          <div>
+            <div class="muted" style="font-weight:700;color:var(--accent-text);">ደቡብ ምዕራብ ኢትዮጵያ ሕዝቦች ክልል • ቤንች ሸኮ ዞን ትራንስፖርት መምሪያ</div>
+            <h2 class="panel-title" style="font-size:19px;margin-top:4px;">የትራፊክ ደንብ መተላለፍ፣ የፓድ/ደረሰኝ ርክክብ እና የገቢ ማጠቃለያ ሪፖርት</h2>
+            <div class="muted" id="reportMetaLine"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <button type="button" class="btn btn-primary" id="btnOpenDispatch">ወደ ዞን መላኪያ</button>
+            <button type="button" class="btn btn-blue" id="btnMergeWoredasTrigger">+ ከወረዳ JSON ሰብስብ (Merge)</button>
+            <input type="file" id="mergeFilesInput" accept=".json" multiple class="hidden">
+            <button type="button" class="btn" id="btnExportSummaryCsv">የዞን CSV ሪፖርት አውርድ</button>
+            <button type="button" class="btn btn-primary" id="btnPrintSummary">ሪፖርት አትም (A4)</button>
+          </div>
+        </div>
+
+        <div id="woredaSubmissionBar" class="note-box blue no-print"></div>
+        <div id="mergeResultLog" class="note-box hidden no-print"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ወረዳ / ከተማ አስተዳደር</th>
+                <th class="num">ጥፋቶች</th>
+                <th class="num">ነጥብ</th>
+                <th class="num">የተከፈለ ዋና</th>
+                <th class="num">የተሰበሰበ ወለድ</th>
+                <th class="num">ጠቅላላ የተሰበሰበ</th>
+                <th class="num">ያልተከፈለ ዋና</th>
+                <th class="num">ያልተከፈለ ወለድ</th>
+                <th class="num">ያልተመለሰ ሰነድ</th>
+                <th class="num">6+ ወር</th>
+                <th class="num">ቅጣት ፓድ<br>(ተቀጣ/ጠቅላላ)</th>
+                <th class="num">ክፍያ ደረሰኝ<br>(ተከፈለ/ጠቅላላ)</th>
+              </tr>
+            </thead>
+            <tbody id="summaryBody"></tbody>
+          </table>
+        </div>
+
+        <div id="reportQualityCheck" class="note-box" style="margin-top:14px;"></div>
+
+        <div class="sign-grid">
+          <div>
+            <div class="sign-line"></div>
+            <strong>ያዘጋጀው የመረጃ ሰራተኛ</strong>
+            <div class="muted">ስም፣ ፊርማ እና ቀን</div>
+          </div>
+          <div>
+            <div class="sign-line"></div>
+            <strong>ያረጋገጠው የወረዳ ጽ/ቤት ኃላፊ</strong>
+            <div class="muted">ስም፣ ፊርማ እና ቀን</div>
+          </div>
+          <div>
+            <div class="sign-line"></div>
+            <strong>የተረከበው የዞን ትራንስፖርት መምሪያ</strong>
+            <div class="muted">ስም፣ ፊርማ እና ቀን</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel no-print" id="dispatchLogPanel">
+        <div class="panel-header">
+          <h2 class="panel-title">የተቀበልናቸው የወረዳ መላኪያዎች መዝገብ (Submission Log)</h2>
+        </div>
+        <div id="dispatchLogContainer"><div class="empty">እስካሁን የተላከ ወይም የተቀበሉት የወረዳ መላኪያ የለም።</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 7: SETTINGS & DATA PROTECTION -->
+    <section id="tab-settings" class="hidden">
+      <div class="two-col">
+        <div class="panel">
+          <h2 class="panel-title" style="margin-bottom:12px;">የወለድ ቅንብር</h2>
+          <div class="form-grid">
+            <div>
+              <label for="maxInterestInput">የወለድ ከፍተኛ ገደብ (% ከዋናው ቅጣት፤ 0 = ገደብ የለም)</label>
+<input type="number" id="maxInterestInput" min="0" value="0">
+<label for="graceDaysInput">የእፎይታ ቀናት (አንቀጽ 95(6)፦ 10 የስራ ቀን)</label>
+              <input type="number" id="graceDaysInput" min="0" max="365" value="10">
+            </div>
+            <div>
+              <label for="dailyRateInput">ዕለታዊ የወለድ ተመን % (አንቀጽ 95(6)፦ 5%)</label>
+              <input type="number" id="dailyRateInput" min="0" max="20" step="0.1" value="5">
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-primary" id="btnSaveInterest">ቅንብሩን አስቀምጥ</button>
+          </div>
+          <p class="muted" style="margin-top:10px;">
+            በ<strong>ደንብ ቁጥር 557/2016 ዓ.ም. አንቀጽ 95(6)</strong> መሠረት ቅጣቱ በ10 የስራ ቀን ውስጥ መከፈል አለበት፤ ከ10ኛው ቀን በኋላ በየቀኑ <strong>5% ወለድ</strong> ይታሰባል።<br>
+            ቀመር፡ <code>ዋና ቅጣት × (ዕለታዊ % ÷ 100) × (ያለፈበት ቀን − የእፎይታ ቀን)</code>። <strong>ሲከፈል ወለዱ እስከተከፈለበት ቀን ይቆማል</strong> (Freeze)።
+          </p>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title" style="margin-bottom:12px;">ምትኬ (Backup) እና ዳታ መልስ</h2>
+          <p class="muted" style="margin-top:0;">ሁሉም መረጃ በዚህ ኮምፒውተር ብራውዘር (<code>localStorage</code>) ውስጥ ይቀመጣል። በየቀኑ መጨረሻ በወረዳዎ ስም JSON ምትኬ ያውርዱ።</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <button type="button" class="btn btn-primary" id="btnBackupJson">JSON ምትኬ አውርድ</button>
+            <button type="button" class="btn" id="btnRestoreTrigger">ዳታ መልስ (JSON)</button>
+            <input type="file" id="restoreFileInput" accept=".json" class="hidden">
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--border-light);padding-top:12px;">
+            <button type="button" class="btn" id="btnLoadDemo">የሙከራ ዳታ ጫን</button>
+            <button type="button" class="btn btn-danger" id="btnClearLive">ሁሉንም አጽዳ (ለትክክለኛ ስራ)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">መጣያ (Recycle Bin) — የተሰረዙ መዝገቦች</h2>
+          <button type="button" class="btn btn-sm btn-danger" id="btnEmptyTrash">መጣያውን አጽዳ</button>
+        </div>
+        <div id="trashContainer"></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title" style="margin-bottom:10px;">Auto-Snapshots (የመጨረሻ 10 ለውጦች)</h2>
+        <p class="muted" style="margin-top:0;">በማንኛውም ለውጥ ጊዜ ስርዓቱ በራስ-ሰር ምትኬ ያስቀምጣል፤ ስህተት ከተፈጠረ በአንድ ጠቅታ ይመልሱ።</p>
+        <div id="snapshotsContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: ADD VIOLATION -->
+  <div class="modal-backdrop" id="violationModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>አዲስ የትራፊክ ጥፋት መዝግብ</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseViolation">ዝጋ</button>
+      </div>
+      <div class="form-grid">
+        <div class="section-divider">1. የቦታና የአሽከርካሪ መረጃ</div>
+        <div>
+          <label for="vWoreda">ወረዳ / ከተማ አስተዳደር *</label>
+          <select id="vWoreda"></select>
+        </div>
+        <div>
+          <label for="vDateDay">ጥፋቱ የተፈፀመበት ቀን (ኢ.አ.አ.) *</label>
+          <div style="display:grid;grid-template-columns:1fr 1.5fr 1.3fr;gap:6px;">
+            <select id="vDateDay" aria-label="ቀን"></select>
+            <select id="vDateMonth" aria-label="ወር"></select>
+            <select id="vDateYear" aria-label="ዓመት"></select>
+          </div>
+          <input type="hidden" id="vDate">
+        </div>
+        <div>
+          <label for="vKebele">ጥፋቱ የተፈፀመበት ቀበሌ</label>
+          <input type="text" id="vKebele" placeholder="ምሳሌ፡ 01 ቀበሌ">
+        </div>
+        <div>
+          <label for="vLocation">ትክክለኛው ቦታ / መለያ</label>
+          <input type="text" id="vLocation" placeholder="ምሳሌ፡ መናኸሪያ መግቢያ">
+        </div>
+        <div>
+          <label for="vDriver">የአሽከርካሪ ሙሉ ስም *</label>
+          <input type="text" id="vDriver" placeholder="ምሳሌ፡ አበበ ከበደ">
+        </div>
+        <div>
+          <label for="vLicense">መንጃ ፈቃድ ቁጥር</label>
+          <input type="text" id="vLicense" placeholder="ምሳሌ፡ SW-20418">
+        </div>
+        <div>
+          <label for="vPlate">ታርጋ ቁጥር</label>
+          <input type="text" id="vPlate" placeholder="ምሳሌ፡ ኮድ 3 - 24110">
+        </div>
+        <div>
+          <label for="vTicketNo">የቅጣት ፓድ ቁጥር (ከተቆጣጣሪ)</label>
+          <input type="text" id="vTicketNo" placeholder="ምሳሌ፡ 1005 ወይም 001005">
+        </div>
+
+        <div class="section-divider">2. የጥፋቱ ዝርዝር (ደንብ 557/2016 ዓ.ም.)</div>
+        <div class="form-full">
+          <label for="vPreset">ፈጣን የጥፋት መምረጫ (ደንብ ቁጥር 557/2016 ዓ.ም.)</label>
+          <select id="vPreset">
+            <option value="">— ከዝርዝር ይምረጡ ወይም ከታች ይጻፉ —</option>
+            <option value="ደረጃ 1 — ከ13 ዓመት በታች ህፃን ከፊት (አንቀጽ 7(4)፣ 50)|1|500">ደረጃ 1፦ ከ13 ዓመት በታች ህፃን ከፊት — 1 ነጥብ • 500 ብር</option>
+            <option value="ደረጃ 1 — እያሽከረከሩ ማጨስ|1|500">ደረጃ 1፦ እያሽከረከሩ ማጨስ — 1 ነጥብ • 500 ብር</option>
+            <option value="ደረጃ 2 — የጆሮ ማዳመጫ / ከፍተኛ ድምፅ (አንቀጽ 9(7)፣ 73(4))|2|1000">ደረጃ 2፦ የጆሮ ማዳመጫ / ከፍተኛ ድምፅ — 2 ነጥብ • 1,000 ብር</option>
+            <option value="ደረጃ 2 — መብራት አለማብራት / የተሳሳተ ምልክት / ለእግረኛ ቅድሚያ አለመስጠት|2|1000">ደረጃ 2፦ መብራት / ምልክት / እግረኛ ቅድሚያ — 2 ነጥብ • 1,000 ብር</option>
+            <option value="ደረጃ 3 — ሞባይል ስልክ / ቪዲዮ ማየት (አንቀጽ 6)|3|1500">ደረጃ 3፦ ሞባይል ስልክ / ከጂፒኤስ ውጪ ቪዲዮ — 3 ነጥብ • 1,500 ብር</option>
+            <option value="ደረጃ 3 — ቀይ መብራት መጣስ / ከመስመር መውጣት / ትርፍ ሰው|3|1500">ደረጃ 3፦ ቀይ መብራት / ከመስመር መውጣት / ትርፍ ሰው — 3 ነጥብ • 1,500 ብር</option>
+            <option value="ደረጃ 3 — በድልድይ / ያልተፈቀደ ቦታ ማቆም (አንቀጽ 42)|3|1500">ደረጃ 3፦ በድልድይ / ያልተፈቀደ ቦታ ማቆም (አንቀጽ 42) — 3 ነጥብ • 1,500 ብር</option>
+            <option value="ፍጥነት ከ6–10 ኪ.ሜ/ሰ በላይ ማሽከርከር (አንቀጽ 25(7))|3|1500">ፍጥነት ከ6–10 ኪ.ሜ/ሰ በላይ (አንቀጽ 25) — 3 ነጥብ • 1,500 ብር</option>
+            <option value="ፍጥነት ከ11–20 ኪ.ሜ/ሰ በላይ ማሽከርከር (አንቀጽ 25(7))|3|1700">ፍጥነት ከ11–20 ኪ.ሜ/ሰ በላይ (አንቀጽ 25) — 3 ነጥብ • 1,700 ብር</option>
+            <option value="ታግዶ ማሽከርከር (አንቀጽ 95)|8|3000">ታግዶ ማሽከርከር — 8 ነጥብ • 3,000 ብር</option>
+            <option value="የአልኮል ገደብ ማለፍ >0.24 mg/L ወይም ዜሮ አልኮል (አንቀጽ 74)|0|0">አልኮል / ምርመራ እምቢ ማለት (አንቀጽ 74) — መጠኑን ከደብዳቤ ያስገቡ</option>
+            <option value="የደህንነት ቀበቶ አለመታሰር (አንቀጽ 7)|0|0">የደህንነት ቀበቶ አለመታሰር (አንቀጽ 7) — መጠኑን ከደብዳቤ ያስገቡ</option>
+          </select>
+          <div class="muted" style="font-size:11px;margin-top:4px;">ማሳሰቢያ፡ የገንዘብና የነጥብ ደረጃዎቹ ከተዘገበ የአዲስ ፎርቹን (ጥር 17 ቀን 2017) ማጣቀሻ የተወሰዱ ሲሆኑ፣ ከታተመው የደንብ PDF ውጪ ያሉትን ትክክለኛ መጠኖች ከይፋዊው የቅጣት ደብዳቤ ያረጋግጡ።</div>
+        </div>
+        <div class="form-full">
+          <label for="vViolation">የጥፋቱ ዝርዝር *</label>
+          <input type="text" id="vViolation" placeholder="የጥፋት መግለጫ">
+        </div>
+        <div>
+          <label for="vPoints">የጥፋት ነጥብ</label>
+          <input type="number" id="vPoints" min="0" value="3">
+        </div>
+        <div>
+          <label for="vFine">ዋና ቅጣት (ብር)</label>
+          <input type="number" id="vFine" min="0" value="1000">
+        </div>
+
+        <div class="section-divider">3. የክፍያ ሁኔታ እና የተያዘ ሰነድ</div>
+        <div>
+          <label for="vPaid">ክፍያ ሁኔታ</label>
+          <select id="vPaid">
+            <option value="UNPAID">አልተከፈለም</option>
+            <option value="PAID">ተከፍሏል (የክፍያ ደረሰኝ ቁ. ግዴታ ነው)</option>
+          </select>
+        </div>
+        <div id="vPayReceiptWrap" class="hidden">
+          <label for="vPaymentReceiptNo" style="color:var(--blue);">የክፍያ ደረሰኝ ቁጥር *</label>
+          <input type="text" id="vPaymentReceiptNo" placeholder="ምሳሌ፡ 5004 ወይም 005004">
+        </div>
+        <div>
+          <label for="vHeldType">የተያዘ ሰነድ / ንብረት</label>
+          <select id="vHeldType">
+            <option value="">ምንም አልተያዘም</option>
+            <option value="መንጃ ፈቃድ">መንጃ ፈቃድ</option>
+            <option value="ሊብሬ">ሊብሬ</option>
+            <option value="ታርጋ">ታርጋ</option>
+            <option value="ተሽከርካሪ">ተሽከርካሪ</option>
+          </select>
+        </div>
+        <div>
+          <label for="vArchiveNo">የተያዘ ሰነድ ማህደር ቁጥር (ካለ)</label>
+          <input type="text" id="vArchiveNo" placeholder="ምሳሌ፡ BSZ-ARCH-045">
+        </div>
+        <div class="form-full">
+          <label for="vAppealStatus">የቅሬታ / ይግባኝ ሁኔታ (አንቀጽ 95(5)፣ (7))</label>
+          <select id="vAppealStatus">
+            <option value="NONE">ቅሬታ የለም</option>
+            <option value="OFFICE_2D">በ2 የስራ ቀን ለቅጣቱ ሰጪ ቢሮ ቅሬታ ቀርቧል (አንቀጽ 95(5))</option>
+            <option value="BODY_5D">በ5 የስራ ቀን ለሚመለከተው አካል ይግባኝ ቀርቧል (አንቀጽ 95(7))</option>
+            <option value="RESOLVED">ውሳኔ ተሰጥቷል (የመጨረሻ)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelViolation">ሰርዝ</button>
+        <button type="button" class="btn btn-primary" id="btnSaveViolation">መዝግብ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD PAYMENT (Activates PAID via Payment Receipt Number!) -->
+  <div class="modal-backdrop" id="payModal" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head">
+        <h3>ክፍያ ማረጋገጫ — የክፍያ ደረሰኝ ቁጥር</h3>
+        <button type="button" class="btn btn-sm" id="btnClosePay">ዝጋ</button>
+      </div>
+      <div id="payModalSummary" class="pay-breakdown"></div>
+      <div class="form-grid">
+        <div>
+          <label for="payReceiptInput" style="color:var(--blue);">የክፍያ ደረሰኝ ቁጥር *</label>
+          <input type="text" id="payReceiptInput" placeholder="ምሳሌ፡ 5005 ወይም 005005">
+        </div>
+        <div>
+          <label for="payDateInputDay">የክፍያ ቀን (ኢ.አ.አ.) *</label>
+          <div style="display:grid;grid-template-columns:1fr 1.5fr 1.3fr;gap:6px;">
+            <select id="payDateInputDay" aria-label="ቀን"></select>
+            <select id="payDateInputMonth" aria-label="ወር"></select>
+            <select id="payDateInputYear" aria-label="ዓመት"></select>
+          </div>
+          <input type="hidden" id="payDateInput">
+        </div>
+      </div>
+      <p class="muted" style="margin-top:8px;">ማሳሰቢያ፡ «ተከፍሏል» የሚለውን የሚያነቃው ይህ <strong>የክፍያ ደረሰኝ ቁጥር</strong> ብቻ ነው፤ ቁጥሩም በ«የክፍያ ደረሰኝ ርክክብ» ትር ላይ በራስ-ሰር «ተከፍሎበታል» ይሆናል።</p>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelPay">ሰርዝ</button>
+        <button type="button" class="btn btn-blue" id="btnConfirmPay">ክፍያውን አረጋግጥ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD TICKET PAD (Controller) -->
+  <div class="modal-backdrop" id="padModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>አዲስ የቅጣት ማዘዣ ፓድ ርክክብ (ለተቆጣጣሪ)</h3>
+        <button type="button" class="btn btn-sm" id="btnClosePad">ዝጋ</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="pWoreda">ወረዳ / ከተማ አስተዳደር *</label>
+          <select id="pWoreda"></select>
+        </div>
+        <div>
+          <label for="pDateDay">የርክክብ ቀን (ኢ.አ.አ.) *</label>
+          <div style="display:grid;grid-template-columns:1fr 1.5fr 1.3fr;gap:6px;">
+            <select id="pDateDay" aria-label="ቀን"></select>
+            <select id="pDateMonth" aria-label="ወር"></select>
+            <select id="pDateYear" aria-label="ዓመት"></select>
+          </div>
+          <input type="hidden" id="pDate">
+        </div>
+        <div>
+          <label for="pController">የተቆጣጣሪው ሙሉ ስም *</label>
+          <input type="text" id="pController" placeholder="ምሳሌ፡ ዳዊት ተስፋዬ">
+        </div>
+        <div>
+          <label for="pCode">የቅጣት ፓድ መለያ *</label>
+          <input type="text" id="pCode" placeholder="ምሳሌ፡ PAD-MA-04">
+        </div>
+        <div>
+          <label for="pFrom">ከ (መነሻ ቁጥር) *</label>
+          <input type="text" id="pFrom" placeholder="ምሳሌ፡ 0001 ወይም 1001">
+        </div>
+        <div>
+          <label for="pTo">እስከ (መጨረሻ ቁጥር) *</label>
+          <input type="text" id="pTo" placeholder="ምሳሌ፡ 0050 ወይም 3500">
+        </div>
+      </div>
+      <p class="muted" style="margin-top:8px;">ማሳሰቢያ፡ ባለ 50 ቅጠል ጥራዝ (እስከ 5,000 ቅጠል / 100 ጥራዝ) በአንድ ጊዜ መመዝገብ ይችላሉ፤ 0001–0050 ያለ ችግር ይቀበላል።</p>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelPad">ሰርዝ</button>
+        <button type="button" class="btn btn-primary" id="btnSavePad">ፓድ መዝግብ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD PAYMENT RECEIPT BOOK (Cashier) -->
+  <div class="modal-backdrop" id="receiptBookModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>አዲስ የክፍያ ደረሰኝ ርክክብ (ለገንዘብ ያዥ)</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseReceiptBook">ዝጋ</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="rbWoreda">ወረዳ / ከተማ አስተዳደር *</label>
+          <select id="rbWoreda"></select>
+        </div>
+        <div>
+          <label for="rbDateDay">የርክክብ ቀን (ኢ.አ.አ.) *</label>
+          <div style="display:grid;grid-template-columns:1fr 1.5fr 1.3fr;gap:6px;">
+            <select id="rbDateDay" aria-label="ቀን"></select>
+            <select id="rbDateMonth" aria-label="ወር"></select>
+            <select id="rbDateYear" aria-label="ዓመት"></select>
+          </div>
+          <input type="hidden" id="rbDate">
+        </div>
+        <div>
+          <label for="rbCashier">የገንዘብ ያዥ / ተረካቢ ስም *</label>
+          <input type="text" id="rbCashier" placeholder="ምሳሌ፡ ትግስት አለሙ">
+        </div>
+        <div>
+          <label for="rbCode">የደረሰኝ ፓድ መለያ *</label>
+          <input type="text" id="rbCode" placeholder="ምሳሌ፡ REC-MA-01">
+        </div>
+        <div>
+          <label for="rbFrom">ከ (መነሻ ደረሰኝ ቁጥር) *</label>
+          <input type="text" id="rbFrom" placeholder="ምሳሌ፡ 0001 ወይም 5001">
+        </div>
+        <div>
+          <label for="rbTo">እስከ (መጨረሻ ደረሰኝ ቁጥር) *</label>
+          <input type="text" id="rbTo" placeholder="ምሳሌ፡ 0050 ወይም 7500">
+        </div>
+      </div>
+      <p class="muted" style="margin-top:8px;">ማሳሰቢያ፡ ባለ 50 ቅጠል ጥራዝ (እስከ 5,000 ቅጠል / 100 ጥራዝ) በአንድ ጊዜ መመዝገብ ይችላሉ፤ 0001–0050 ያለ ችግር ይቀበላል።</p>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelReceiptBook">ሰርዝ</button>
+        <button type="button" class="btn btn-blue" id="btnSaveReceiptBook">ደረሰኝ ፓድ መዝግብ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WOREDA TO ZONE DISPATCH -->
+  <div class="modal-backdrop" id="dispatchModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>ከወረዳ ወደ ቤንች ሸኮ ዞን ሪፖርት መላኪያ</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseDispatch">ዝጋ</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="dWoreda">ላኪ ወረዳ / ከተማ አስተዳደር *</label>
+          <select id="dWoreda"></select>
+        </div>
+        <div>
+          <label for="dPeriod">የሪፖርት ወር / ጊዜ *</label>
+          <input type="text" id="dPeriod" placeholder="ምሳሌ፡ ታኅሣሥ 2019">
+        </div>
+        <div>
+          <label for="dPreparedBy">ያዘጋጀው ባለሙያ ስም *</label>
+          <input type="text" id="dPreparedBy" placeholder="ሙሉ ስም">
+        </div>
+        <div>
+          <label for="dApprovedBy">ያረጋገጠው የወረዳ ኃላፊ ስም</label>
+          <input type="text" id="dApprovedBy" placeholder="ሙሉ ስም">
+        </div>
+        <div class="form-full">
+          <label for="dNote">ተጨማሪ ማስታወሻ / መልዕክት (ለዞን)</label>
+          <input type="text" id="dNote" placeholder="ምሳሌ፡ የወሩ ሁሉም ፓዶችና ደረሰኞች ተመሳስለው ተዘግተዋል።">
+        </div>
+      </div>
+      <div id="dispatchPreviewBox" class="pay-breakdown" style="margin-top:12px;"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelDispatch">ሰርዝ</button>
+        <button type="button" class="btn" id="btnPrintDispatchCover">የሸኝ ደብዳቤ አትም</button>
+        <button type="button" class="btn btn-primary" id="btnDownloadDispatch">JSON መላኪያ ፋይል አውርድ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM ACTION -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 id="confirmTitle">ማረጋገጫ</h3>
+      </div>
+      <p id="confirmMessage" style="margin:0 0 8px;"></p>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnConfirmCancel">ሰርዝ</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmOk">አረጋግጥ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'bench_sheko_traffic_v2';
+      const WOREDAS = [
+        'ሚዛን አማን ከተማ አስተዳደር',
+        'ደቡብ ቤንች ወረዳ (ደብረወርቅ)',
+        'ሰሜን ቤንች ወረዳ (ቢር)',
+        'ሼይ ቤንች ወረዳ (ሲዝ)',
+        'ጊዲ ቤንች ወረዳ (ዲዙ)',
+        'ሸኮ ወረዳ (ሸኮ)',
+        'ጉራፈርዳ ወረዳ (ቢፍቱ)',
+        'ሲዝ ከተማ አስተዳደር',
+        'ደብረወርቅ ከተማ አስተዳደር',
+        'ቢፍቱ ከተማ አስተዳደር',
+        'ሸኮ ከተማ አስተዳደር'
+      ];
+
+      const ET_MONTHS = [
+        'መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት',
+        'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ሐምሌ', 'ነሐሴ', 'ጷጉሜን'
+      ];
+
+      function gregorianToEth(y, m, d) {
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        const jdn = Math.floor(dt.getTime() / 86400000) + 2440588;
+        let year = Math.floor((4 * (jdn - 1724221) + 1463) / 1461);
+        const startJdn = (yr) => 1724221 + 365 * (yr - 1) + Math.floor(yr / 4);
+        while (startJdn(year + 1) <= jdn) year++;
+        while (startJdn(year) > jdn) year--;
+        const diff = jdn - startJdn(year);
+        const month = Math.floor(diff / 30) + 1;
+        const day = (diff % 30) + 1;
+        return { year, month, day, monthName: ET_MONTHS[month - 1] || '' };
+      }
+
+      function isEthLeapYear(ethYear) {
+        return ((ethYear + 1) % 4 === 0);
+      }
+
+      function ethToGregorianIso(ethYear, ethMonth, ethDay) {
+        const startJdn = 1724221 + 365 * (ethYear - 1) + Math.floor(ethYear / 4);
+        const jdn = startJdn + (ethMonth - 1) * 30 + (ethDay - 1);
+        const utcMs = (jdn - 2440588) * 86400000;
+        const dt = new Date(utcMs);
+        const y = dt.getUTCFullYear();
+        const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(dt.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function initEthPicker(prefix, onChange) {
+        const yEl = document.getElementById(prefix + 'Year');
+        const mEl = document.getElementById(prefix + 'Month');
+        const dEl = document.getElementById(prefix + 'Day');
+        if (!yEl || !mEl || !dEl) return;
+
+        const now = new Date();
+        const curEt = gregorianToEth(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        yEl.innerHTML = '';
+        for (let y = curEt.year - 6; y <= curEt.year + 4; y++) {
+          const opt = document.createElement('option');
+          opt.value = String(y);
+          opt.textContent = y + ' ዓ.ም.';
+          yEl.appendChild(opt);
+        }
+        mEl.innerHTML = '';
+        ET_MONTHS.forEach((mn, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx + 1);
+          opt.textContent = mn;
+          mEl.appendChild(opt);
+        });
+
+        const refreshDays = () => {
+          const yr = Number(yEl.value) || curEt.year;
+          const mo = Number(mEl.value) || 1;
+          const maxD = mo === 13 ? (isEthLeapYear(yr) ? 6 : 5) : 30;
+          const prev = Number(dEl.value) || 1;
+          dEl.innerHTML = '';
+          for (let d = 1; d <= maxD; d++) {
+            const opt = document.createElement('option');
+            opt.value = String(d);
+            opt.textContent = String(d);
+            dEl.appendChild(opt);
+          }
+          dEl.value = String(prev <= maxD ? prev : maxD);
+          updateHidden();
+        };
+
+        const updateHidden = () => {
+          const hid = document.getElementById(prefix);
+          const yr = Number(yEl.value);
+          const mo = Number(mEl.value);
+          const dy = Number(dEl.value);
+          if (hid && yr && mo && dy) {
+            hid.value = ethToGregorianIso(yr, mo, dy);
+            if (typeof onChange === 'function') onChange(hid.value);
+          }
+        };
+
+        yEl.addEventListener('change', refreshDays);
+        mEl.addEventListener('change', refreshDays);
+        dEl.addEventListener('change', updateHidden);
+        setEthPickerIso(prefix, todayIso());
+      }
+
+      function setEthPickerIso(prefix, isoStr) {
+        const yEl = document.getElementById(prefix + 'Year');
+        const mEl = document.getElementById(prefix + 'Month');
+        const dEl = document.getElementById(prefix + 'Day');
+        const hid = document.getElementById(prefix);
+        if (!yEl || !mEl || !dEl || !hid) return;
+        const m = String(isoStr || todayIso()).match(/^(\d{4})-(\d{2})-(\d{2})/);
+        const et = m ? gregorianToEth(Number(m[1]), Number(m[2]), Number(m[3])) : gregorianToEth(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
+        if (![...yEl.options].some(o => Number(o.value) === et.year)) {
+          const opt = document.createElement('option');
+          opt.value = String(et.year);
+          opt.textContent = et.year + ' ዓ.ም.';
+          yEl.appendChild(opt);
+        }
+        yEl.value = String(et.year);
+        mEl.value = String(et.month);
+        const maxD = et.month === 13 ? (isEthLeapYear(et.year) ? 6 : 5) : 30;
+        dEl.innerHTML = '';
+        for (let d = 1; d <= maxD; d++) {
+          const opt = document.createElement('option');
+          opt.value = String(d);
+          opt.textContent = String(d);
+          dEl.appendChild(opt);
+        }
+        dEl.value = String(Math.min(et.day, maxD));
+        hid.value = ethToGregorianIso(et.year, et.month, Number(dEl.value));
+      }
+
+      function toEtDateStr(isoOrStr) {
+        if (!isoOrStr) return '';
+        const s = String(isoOrStr).trim();
+        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return s;
+        const et = gregorianToEth(Number(m[1]), Number(m[2]), Number(m[3]));
+        return `${et.monthName} ${et.day} ${et.year} ዓ.ም.`;
+      }
+
+      function toEtDateTimeStr(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+        if (isNaN(d.getTime())) return String(dateObj || '');
+        const et = gregorianToEth(d.getFullYear(), d.getMonth() + 1, d.getDate());
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${et.monthName} ${et.day} ${et.year} ዓ.ም. ${hh}:${mm}`;
+      }
+
+      function todayEtLabel() {
+        const now = new Date();
+        const et = gregorianToEth(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        return `${et.monthName} ${et.day} ${et.year} ዓ.ም.`;
+      }
+
+      function currentEtYearMonth() {
+        const now = new Date();
+        const et = gregorianToEth(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        return `${et.monthName} ${et.year} ዓ.ም.`;
+      }
+
+      function syncEtDateHints() {
+        const pairs = [
+          ['vDate', 'vDateEtHint'],
+          ['pDate', 'pDateEtHint'],
+          ['rbDate', 'rbDateEtHint'],
+          ['payDateInput', 'payDateEtHint']
+        ];
+        pairs.forEach(([inpId, hintId]) => {
+          const inp = document.getElementById(inpId);
+          const h = document.getElementById(hintId);
+          if (inp && h) {
+            h.textContent = inp.value ? ('ኢ.አ.አ.፡ ' + toEtDateStr(inp.value)) : '';
+          }
+        });
+      }
+
+      function isoDaysAgo(days) {
+        const d = new Date();
+        d.setDate(d.getDate() - days);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function todayIso() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function buildDemoState() {
+        return {
+          settings: { graceDays: 10, dailyRatePct: 5 },
+          trainingCredits: {},
+          violations: [
+            {
+              id: 'v_demo_1',
+              date: isoDaysAgo(22),
+              driver: 'አበበ ከበደ',
+              license: 'SW-10241',
+              plate: 'ኮድ 3 - 44120',
+              woreda: 'ሚዛን አማን ከተማ አስተዳደር',
+              kebele: 'ሂባ 01',
+              location: 'ሚዛን መናኸሪያ መግቢያ',
+              violation: 'ደረጃ 3 — ቀይ መብራት መጣስ / ከመስመር መውጣት / ትርፍ ሰው',
+              points: 3,
+              fine: 1500,
+              ticketNo: 1001,
+              paid: false,
+              paymentReceiptNo: '',
+              paymentDate: '',
+              paidInterest: 0,
+              heldType: 'መንጃ ፈቃድ',
+              archiveNo: 'MA-ARCH-012',
+              appealStatus: 'NONE',
+              returned: false
+            },
+            {
+              id: 'v_demo_2',
+              date: isoDaysAgo(195),
+              driver: 'አበበ ከበደ',
+              license: 'SW-10241',
+              plate: 'ኮድ 3 - 44120',
+              woreda: 'ደቡብ ቤንች ወረዳ (ደብረወርቅ)',
+              kebele: 'ደብረወርቅ 01',
+              location: 'ዋናው አስፋልት መታጠፊያ',
+              violation: 'ፍጥነት ከ11–20 ኪ.ሜ/ሰ በላይ ማሽከርከር (አንቀጽ 25(7))',
+              points: 3,
+              fine: 1700,
+              ticketNo: 1002,
+              paid: false,
+              paymentReceiptNo: '',
+              paymentDate: '',
+              paidInterest: 0,
+              heldType: 'ሊብሬ',
+              archiveNo: 'DB-ARCH-008',
+              appealStatus: 'OFFICE_2D',
+              returned: false
+            },
+            {
+              id: 'v_demo_3',
+              date: isoDaysAgo(18),
+              driver: 'ዳዊት ተስፋዬ',
+              license: 'SW-20418',
+              plate: 'ኮድ 1 - 19002',
+              woreda: 'ሸኮ ወረዳ (ሸኮ)',
+              kebele: 'ሸኮ 01',
+              location: 'ገበያ ማዕከል ፊት ለፊት',
+              violation: 'ደረጃ 3 — ሞባይል ስልክ / ቪዲዮ ማየት (አንቀጽ 6)',
+              points: 3,
+              fine: 1500,
+              ticketNo: 1003,
+              paid: true,
+              paymentReceiptNo: 5001,
+              paymentDate: isoDaysAgo(2),
+              paidInterest: 450,
+              heldType: '',
+              archiveNo: '',
+              appealStatus: 'NONE',
+              returned: false
+            },
+            {
+              id: 'v_demo_4',
+              date: isoDaysAgo(210),
+              driver: 'ብሩክ ታደሰ',
+              license: 'SW-31890',
+              plate: 'ኮድ 3 - 77815',
+              woreda: 'ጉራፈርዳ ወረዳ (ቢፍቱ)',
+              kebele: 'ቢፍቱ 02',
+              location: 'ፍተሻ ኬላ አካባቢ',
+              violation: 'ታግዶ ማሽከርከር (አንቀጽ 95)',
+              points: 8,
+              fine: 3000,
+              ticketNo: 2001,
+              paid: false,
+              paymentReceiptNo: '',
+              paymentDate: '',
+              paidInterest: 0,
+              heldType: 'ተሽከርካሪ',
+              archiveNo: 'GF-ARCH-003',
+              appealStatus: 'BODY_5D',
+              returned: true
+            },
+            {
+              id: 'v_demo_5',
+              date: isoDaysAgo(14),
+              driver: 'ሳሙኤል ገብሬ',
+              license: 'SW-11904',
+              plate: 'ኮድ 1 - 30218',
+              woreda: 'ሰሜን ቤንች ወረዳ (ቢር)',
+              kebele: 'ቢር 01',
+              location: 'ድልድይ መውጫ',
+              violation: 'ደረጃ 2 — የጆሮ ማዳመጫ / ከፍተኛ ድምፅ (አንቀጽ 9(7)፣ 73(4))',
+              points: 2,
+              fine: 1000,
+              ticketNo: 1004,
+              paid: true,
+              paymentReceiptNo: 5002,
+              paymentDate: isoDaysAgo(5),
+              paidInterest: 0,
+              heldType: 'ታርጋ',
+              archiveNo: 'SB-ARCH-019',
+              appealStatus: 'NONE',
+              returned: true
+            }
+          ],
+          pads: [
+            {
+              id: 'p_demo_1',
+              code: 'PAD-MA-01',
+              controller: 'ተስፋዬ መንግስቱ',
+              woreda: 'ሚዛን አማን ከተማ አስተዳደር',
+              date: isoDaysAgo(30),
+              from: 1001,
+              to: 1015,
+              statuses: { '1001': 'used', '1002': 'used', '1003': 'used', '1004': 'used', '1005': 'void' }
+            },
+            {
+              id: 'p_demo_2',
+              code: 'PAD-GF-01',
+              controller: 'መለሰ አየለ',
+              woreda: 'ጉራፈርዳ ወረዳ (ቢፍቱ)',
+              date: isoDaysAgo(12),
+              from: 2001,
+              to: 2010,
+              statuses: { '2001': 'used' }
+            }
+          ],
+          receiptBooks: [
+            {
+              id: 'rb_demo_1',
+              code: 'REC-MA-01',
+              cashier: 'ትግስት አለሙ',
+              woreda: 'ሚዛን አማን ከተማ አስተዳደር',
+              date: isoDaysAgo(30),
+              from: 5001,
+              to: 5015,
+              statuses: { '5001': 'used', '5002': 'used', '5003': 'void' }
+            }
+          ],
+          dispatchLog: [],
+          trash: [],
+          snapshots: [],
+          isDemo: true
+        };
+      }
+
+      let state = loadState();
+      let activeTab = 'search';
+      let pendingConfirm = null;
+      let payingViolationId = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.violations) && Array.isArray(parsed.pads)) {
+              parsed.settings = parsed.settings || { graceDays: 10, dailyRatePct: 5 };
+              parsed.trainingCredits = (parsed.trainingCredits && typeof parsed.trainingCredits === 'object') ? parsed.trainingCredits : {};
+              parsed.receiptBooks = Array.isArray(parsed.receiptBooks) ? parsed.receiptBooks : [];
+              parsed.dispatchLog = Array.isArray(parsed.dispatchLog) ? parsed.dispatchLog : [];
+              parsed.trash = Array.isArray(parsed.trash) ? parsed.trash : [];
+              parsed.snapshots = Array.isArray(parsed.snapshots) ? parsed.snapshots : [];
+              return parsed;
+            }
+          }
+        } catch (e) { /* storage fallback */ }
+        return buildDemoState();
+      }
+
+      function saveState(reason, skipSnapshot) {
+        if (!skipSnapshot && reason) {
+          const snap = {
+            id: 'sn_' + Date.now(),
+            time: toEtDateTimeStr(new Date()),
+            reason,
+            data: JSON.stringify({
+              settings: state.settings,
+              trainingCredits: state.trainingCredits || {},
+              dispatchLog: state.dispatchLog || [],
+              violations: state.violations,
+              pads: state.pads,
+              receiptBooks: state.receiptBooks,
+              trash: state.trash,
+              isDemo: state.isDemo
+            })
+          };
+          state.snapshots.unshift(snap);
+          if (state.snapshots.length > 5) state.snapshots = state.snapshots.slice(0, 5);
+        }
+        for (;;) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+          catch (e) {
+            if (state.snapshots && state.snapshots.length) { state.snapshots.pop(); continue; }
+            setTimeout(() => alert('ማስጠንቀቂያ፦ መረጃው አልተቀመጠም! ማከማቻው ሞልቷል ወይም ተከልክሏል። አሁኑኑ JSON ምትኬ ያውርዱ።'), 0);
+            return false;
+          }
+        }
+      }
+
+      function showToast(msg, isErr) {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast' + (isErr ? ' err' : '');
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      function openConfirm(title, msg, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = msg;
+        pendingConfirm = onOk;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeConfirm() {
+        pendingConfirm = null;
+        document.getElementById('confirmModal').classList.remove('open');
+      }
+
+      function daysBetween(startIso, endIso) {
+        if (!startIso) return 0;
+        const a = new Date(startIso + 'T00:00:00');
+        const b = endIso ? new Date(endIso + 'T00:00:00') : new Date();
+        const diff = Math.floor((b - a) / (1000 * 60 * 60 * 24));
+        return diff > 0 ? diff : 0;
+      }
+
+      function calcInterestAsOf(v, asOfDateIso) {
+        const age = daysBetween(v.date, asOfDateIso);
+        const grace = Number(state.settings.graceDays) || 0;
+        const rate = Number(state.settings.dailyRatePct) || 0;
+        if (age <= grace || rate <= 0) return 0;
+        let pct = rate * (age - grace);
+        const cap = Number(state.settings.maxInterestPct) || 0;
+        if (cap > 0) pct = Math.min(pct, cap);
+        return Math.round((Number(v.fine) || 0) * pct / 100);
+      }
+
+      function getViolationInterest(v) {
+        if (v.paid) {
+          if (typeof v.paidInterest === 'number') return v.paidInterest;
+          return v.paymentDate ? calcInterestAsOf(v, v.paymentDate) : 0;
+        }
+        return calcInterestAsOf(v, null);
+      }
+
+      function fmtMoney(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+      function cleanImport(x, key) {
+        if (Array.isArray(x)) return x.map(i => cleanImport(i));
+        if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, val]) => [k, cleanImport(val, k)]));
+        if (['fine', 'points', 'paidInterest', 'graceDays', 'dailyRatePct', 'maxInterestPct'].includes(key)) return Math.max(0, Number(x) || 0);
+        return typeof x === 'string' ? x.replace(/[<>"`]/g, '') : x;
+      }
+
+      function escHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function getScopeWoreda() { return document.getElementById('woredaFilter').value || 'ALL'; }
+
+      function scopedViolations() {
+        const w = getScopeWoreda();
+        return w === 'ALL' ? state.violations : state.violations.filter(v => v.woreda === w);
+      }
+
+      function scopedPads() {
+        const w = getScopeWoreda();
+        return w === 'ALL' ? state.pads : state.pads.filter(p => p.woreda === w);
+      }
+
+      function scopedReceiptBooks() {
+        const w = getScopeWoreda();
+        return w === 'ALL' ? state.receiptBooks : state.receiptBooks.filter(p => p.woreda === w);
+      }
+
+
+      const bookPages = {};
+      const PAGE_SIZE = 50;
+
+      function parseSerial(raw) {
+        const str = String(raw == null ? '' : raw).trim();
+        if (!str) return null;
+        const m = str.match(/^(.*?)(\d+)$/);
+        if (!m) return null;
+        return { raw: str, prefix: m[1], digits: m[2], padLen: m[2].length, num: parseInt(m[2], 10) };
+      }
+
+      function formatSheetNo(book, n) {
+        const p = book.prefix || '';
+        const pl = Number(book.padLen) || 0;
+        const numStr = pl > 0 ? String(n).padStart(pl, '0') : String(n);
+        return p + numStr;
+      }
+
+      function getBookCounts(book) {
+        const total = Math.max(0, Number(book.to) - Number(book.from) + 1);
+        let used = 0, voided = 0;
+        for (let n = Number(book.from); n <= Number(book.to); n++) {
+          const st = book.statuses && book.statuses[String(n)];
+          if (st === 'used') used++;
+          else if (st === 'void') voided++;
+        }
+        return { total, used, voided, unused: total - used - voided };
+      }
+
+      function markNumberInCollection(collection, numVal, woreda) {
+        const p = parseSerial(numVal);
+        if (!p) return false;
+        for (const book of collection) {
+          if (p.num >= Number(book.from) && p.num <= Number(book.to)) {
+            const samePrefix = !book.prefix || book.prefix === p.prefix;
+            if (samePrefix && (!woreda || book.woreda === woreda || collection === state.receiptBooks)) {
+              book.statuses = book.statuses || {};
+              book.statuses[String(p.num)] = 'used';
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function populateWoredaSelects() {
+        const filter = document.getElementById('woredaFilter');
+        const currentFilter = filter.value || 'ALL';
+        filter.innerHTML = '<option value="ALL">ሁሉም (ቤንች ሸኮ ዞን ማጠቃለያ)</option>' +
+          WOREDAS.map(w => `<option value="${escHtml(w)}">${escHtml(w)}</option>`).join('');
+        filter.value = WOREDAS.includes(currentFilter) ? currentFilter : 'ALL';
+
+        const opts = WOREDAS.map(w => `<option value="${escHtml(w)}">${escHtml(w)}</option>`).join('');
+        ['vWoreda', 'pWoreda', 'rbWoreda', 'dWoreda'].forEach(id => {
+          document.getElementById(id).innerHTML = opts;
+        });
+      }
+
+      function downloadCsv(filename, headers, rows) {
+        const escapeCell = c => {
+          const str = String(c == null ? '' : c);
+          return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+        };
+        const lines = [headers.map(escapeCell).join(',')];
+        rows.forEach(r => lines.push(r.map(escapeCell).join(',')));
+        const csv = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('CSV ፋይሉ ወርዷል፦ ' + filename);
+      }
+
+      function renderAll() {
+        const list = scopedViolations();
+        const pads = scopedPads();
+        const rbs = scopedReceiptBooks();
+        const heldItems = list.filter(v => v.heldType && !v.returned);
+        const sixMo = list.filter(v => daysBetween(v.date, null) >= 180);
+
+        document.getElementById('cntViolations').textContent = list.length;
+        document.getElementById('cntPads').textContent = pads.length;
+        document.getElementById('cntReceipts').textContent = rbs.length;
+        document.getElementById('cntItems').textContent = heldItems.length;
+        document.getElementById('cntSixMo').textContent = sixMo.length;
+        document.getElementById('cntTrash').textContent = state.trash.length;
+        document.getElementById('scopeHint').textContent = state.isDemo
+          ? 'የሙከራ ዳታ (Demo Data) ተካትቷል — ከትክክለኛ ስራ በፊት በ«ዳታ ጥበቃ» ትር ማጽዳት ይችላሉ።'
+          : 'የትክክለኛ ስራ ዳታ ንቁ ነው (በዚህ ኮምፒውተር ውስጥ ተቀምጧል)።';
+
+        const paidFine = list.filter(v => v.paid).reduce((s, v) => s + (Number(v.fine) || 0), 0);
+        const paidInt = list.filter(v => v.paid).reduce((s, v) => s + getViolationInterest(v), 0);
+        const unpaidFine = list.filter(v => !v.paid).reduce((s, v) => s + (Number(v.fine) || 0), 0);
+        const unpaidInt = list.filter(v => !v.paid).reduce((s, v) => s + getViolationInterest(v), 0);
+        let padT = 0, padU = 0, recT = 0, recU = 0;
+        pads.forEach(p => { const c = getBookCounts(p); padT += c.total; padU += c.used; });
+        rbs.forEach(r => { const c = getBookCounts(r); recT += c.total; recU += c.used; });
+
+        document.getElementById('kpiGrid').innerHTML = `
+          <div class="kpi accent">
+            <div class="kpi-label">ጠቅላላ ጥፋቶች</div>
+            <div class="kpi-value">${fmtMoney(list.length)}</div>
+            <div class="kpi-sub">6+ ወር ያለፉ፡ ${fmtMoney(sixMo.length)}</div>
+          </div>
+          <div class="kpi ok">
+            <div class="kpi-label">ጠቅላላ የተሰበሰበ (ብር)</div>
+            <div class="kpi-value">${fmtMoney(paidFine + paidInt)}</div>
+            <div class="kpi-sub">ዋና፡ ${fmtMoney(paidFine)} • ወለድ፡ ${fmtMoney(paidInt)}</div>
+          </div>
+          <div class="kpi danger">
+            <div class="kpi-label">ያልተከፈለ ጠቅላላ (ብር)</div>
+            <div class="kpi-value">${fmtMoney(unpaidFine + unpaidInt)}</div>
+            <div class="kpi-sub">ዋና፡ ${fmtMoney(unpaidFine)} • ወለድ፡ ${fmtMoney(unpaidInt)}</div>
+          </div>
+          <div class="kpi accent">
+            <div class="kpi-label">የቅጣት ፓድ (ተቀጣ/ጠቅላላ)</div>
+            <div class="kpi-value">${padU} / ${padT}</div>
+            <div class="kpi-sub">ፓዶች፡ ${pads.length} (ተቆጣጣሪ)</div>
+          </div>
+          <div class="kpi blue">
+            <div class="kpi-label">ክፍያ ደረሰኝ (ተከፈለ/ጠቅላላ)</div>
+            <div class="kpi-value">${recU} / ${recT}</div>
+            <div class="kpi-sub">ፓዶች፡ ${rbs.length} (ገንዘብ ያዥ)</div>
+          </div>
+          <div class="kpi warn">
+            <div class="kpi-label">ያልተመለሱ ሰነዶች</div>
+            <div class="kpi-value">${fmtMoney(heldItems.length)}</div>
+            <div class="kpi-sub">ከጠቅላላ የተያዙ</div>
+          </div>
+        `;
+
+        renderSearchTab(list);
+        renderBookList(pads, 'padsContainer', 'padFilterStatus', 'pad', 'ticket-card', 'used', 'ተቀጣ', 'deletePad');
+        renderBookList(rbs, 'receiptsContainer', 'receiptFilterStatus', 'receiptBook', 'receipt-card', 'used-blue', 'ተከፈለበት', 'deleteReceiptBook');
+        renderItemsTab(list);
+        renderSixMoTab(sixMo);
+        renderSummaryTab();
+        renderSettingsTab();
+      }
+
+      function renderSearchTab(list) {
+        const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+        const pf = document.getElementById('payFilter').value;
+
+        const names = [...new Set(list.map(v => v.driver))].slice(0, 6);
+        document.getElementById('quickDriverChips').innerHTML = names.map(n =>
+          `<button type="button" class="chip" data-quick="${escHtml(n)}">${escHtml(n)}</button>`
+        ).join('') + (q ? `<button type="button" class="chip" data-quick="">× ፍለጋ አጽዳ</button>` : '');
+
+        const filtered = list.filter(v => {
+          if (pf === 'PAID' && !v.paid) return false;
+          if (pf === 'UNPAID' && v.paid) return false;
+          if (!q) return true;
+          const hay = [v.driver, v.license, v.plate, v.woreda, v.kebele, v.location, v.violation, v.ticketNo, v.paymentReceiptNo, v.archiveNo].join(' ').toLowerCase();
+          return hay.includes(q);
+        }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        const uniqueDrivers = [...new Set(filtered.map(v => v.driver))];
+        const sumBox = document.getElementById('driverSummaryBox');
+        if (q && uniqueDrivers.length === 1 && filtered.length > 0) {
+          const drvName = uniqueDrivers[0];
+          const drvLic = filtered[0].license || '';
+          const drvKey = (drvLic || drvName).toLowerCase();
+          const activePtsRaw = filtered.filter(v => daysBetween(v.date, null) <= 365).reduce((s, v) => s + (Number(v.points) || 0), 0);
+          const expiredPts = filtered.filter(v => daysBetween(v.date, null) > 365).reduce((s, v) => s + (Number(v.points) || 0), 0);
+          const credit = (state.trainingCredits && Number(state.trainingCredits[drvKey])) || 0;
+          const activePts = Math.max(0, activePtsRaw - credit);
+          const unp = filtered.filter(v => !v.paid).reduce((s, v) => s + (Number(v.fine) || 0), 0);
+          const intr = filtered.filter(v => !v.paid).reduce((s, v) => s + getViolationInterest(v), 0);
+          const held = filtered.filter(v => v.heldType && !v.returned).length;
+          const sixUnpaid = filtered.filter(v => !v.paid && daysBetween(v.date, null) >= 180).length;
+          let suspBadge = '<span class="badge ok">ከእግድ ገደብ በታች</span>';
+          if (activePts >= 21) suspBadge = '<span class="badge danger">18 ወር እግድ (21+ ነጥብ)</span>';
+          else if (activePts >= 17) suspBadge = '<span class="badge danger">1 ዓመት እግድ (17–20 ነጥብ)</span>';
+          else if (activePts >= 14) suspBadge = '<span class="badge danger">6 ወር እግድ (14–16 ነጥብ)</span>';
+          sumBox.innerHTML = `
+            <div class="driver-banner">
+              <div>
+                <strong style="font-size:16px;">${escHtml(drvName)}</strong> ${suspBadge}
+                ${sixUnpaid > 0 ? '<span class="badge danger">6+ ወር ያልተከፈለ → 6 ወር እግድ (አንቀጽ 95)</span>' : ''}
+                <div class="muted">መንጃ ፈቃድ፡ ${escHtml(drvLic || '—')} • ታርጋ፡ ${escHtml(filtered[0].plate || '—')} • ጥፋቶች፡ ${filtered.length}${expiredPts > 0 ? ` • ከ1 ዓመት በላይ ያለፈ (አንቀጽ 95(9))፡ ${expiredPts} ነጥብ` : ''}${credit > 0 ? ` • የማስተካከያ ስልጠና ተቀናሽ፡ −${credit} ነጥብ` : ''}</div>
+              </div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-weight:700;">
+                <span>የ12 ወር ንቁ ነጥብ፡ <span style="color:var(--danger);">${activePts}</span></span>
+                <span>ያልተከፈለ ዋና፡ ${fmtMoney(unp)} ብር</span>
+                <span>ወለድ፡ ${fmtMoney(intr)} ብር</span>
+                <span>ያልተመለሰ ሰነድ፡ ${held}</span>
+                <button type="button" class="btn btn-sm btn-blue" data-act="remedial" data-drv="${escHtml(drvKey)}">ስልጠና (−4 ነጥብ · አንቀጽ 96)</button>
+              </div>
+            </div>
+          `;
+        } else {
+          sumBox.innerHTML = '';
+        }
+
+        const tbody = document.getElementById('violationsBody');
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="13" class="empty">ምንም ተዛማጅ መዝገብ አልተገኘም።</td></tr>';
+          return;
+        }
+        tbody.innerHTML = filtered.map(v => {
+          const intr = getViolationInterest(v);
+          const total = (Number(v.fine) || 0) + intr;
+          const isSix = daysBetween(v.date, null) >= 180;
+          return `
+            <tr>
+              <td style="white-space:nowrap;">${escHtml(toEtDateStr(v.date))}${isSix ? '<br><span class="badge danger">6+ ወር</span>' : ''}</td>
+              <td><strong>${escHtml(v.driver)}</strong></td>
+              <td>${escHtml(v.license || '—')}<br><span class="muted">${escHtml(v.plate || '')}</span></td>
+              <td>${escHtml(v.woreda)}${(v.kebele || v.location) ? `<br><span class="muted">${v.kebele ? escHtml(v.kebele) : ''}${v.kebele && v.location ? ' • ' : ''}${v.location ? escHtml(v.location) : ''}</span>` : ''}</td>
+              <td>${escHtml(v.violation)}${v.heldType ? `<br><span class="muted">ሰነድ፡ ${escHtml(v.heldType)} (${v.returned ? 'ተመልሷል' : 'ተይዟል'})</span>` : ''}${v.appealStatus === 'OFFICE_2D' ? '<br><span class="badge warn">ቅሬታ: 2 የስራ ቀን (አንቀጽ 95(5))</span>' : v.appealStatus === 'BODY_5D' ? '<br><span class="badge warn">ይግባኝ: 5 የስራ ቀን (አንቀጽ 95(7))</span>' : v.appealStatus === 'RESOLVED' ? '<br><span class="badge ok">ቅሬታ ተወስኗል</span>' : ''}</td>
+              <td style="white-space:nowrap;"><span class="badge accent">${v.ticketNo ? '#' + escHtml(v.ticketNo) : '—'}</span></td>
+              <td style="white-space:nowrap;">${v.paymentReceiptNo ? `<span class="badge blue">#${escHtml(v.paymentReceiptNo)}</span><br><span class="muted">${escHtml(toEtDateStr(v.paymentDate || ''))}</span>` : '<span class="muted">አልተቆረጠም</span>'}</td>
+              <td class="num"><strong>${v.points}</strong></td>
+              <td class="num">${fmtMoney(v.fine)}</td>
+              <td class="num" style="color:${intr > 0 && !v.paid ? 'var(--danger)' : 'var(--mute)'};">${fmtMoney(intr)}</td>
+              <td class="num"><strong>${fmtMoney(total)}</strong></td>
+              <td><span class="badge ${v.paid ? 'ok' : 'danger'}">${v.paid ? 'ተከፍሏል' : 'አልተከፈለም'}</span></td>
+              <td>
+                <div class="actions-cell">
+                  ${v.paid
+                    ? `<button type="button" class="btn btn-sm" data-act="unpay" data-id="${escHtml(v.id)}">ክፍያ ሰርዝ</button>`
+                    : `<button type="button" class="btn btn-sm btn-blue" data-act="openPay" data-id="${escHtml(v.id)}">በደረሰኝ ክፈል</button>`
+                  }
+                  <button type="button" class="btn btn-sm btn-danger" data-act="deleteV" data-id="${escHtml(v.id)}">ሰርዝ</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderBookList(books, containerId, filterId, kind, cardClass, usedClass, usedLabel, deleteAct) {
+        const stFilter = document.getElementById(filterId).value;
+        const cont = document.getElementById(containerId);
+        if (!books.length) {
+          cont.innerHTML = `<div class="empty">ምንም የተመዘገበ ${kind === 'pad' ? 'የቅጣት ፓድ' : 'የክፍያ ደረሰኝ ፓድ'} የለም።</div>`;
+          return;
+        }
+        cont.innerHTML = books.map(p => {
+          const c = getBookCounts(p);
+          const balanced = (c.used + c.unused + c.voided === c.total);
+          const person = kind === 'pad' ? p.controller : p.cashier;
+          const fromN = Number(p.from);
+          const toN = Number(p.to);
+          const totalPages = Math.max(1, Math.ceil(c.total / PAGE_SIZE));
+          const curPage = Math.min(totalPages - 1, Math.max(0, bookPages[p.id] || 0));
+          const pageStart = stFilter === 'ALL' ? fromN + (curPage * PAGE_SIZE) : fromN;
+          const pageEnd = stFilter === 'ALL' ? Math.min(toN, pageStart + PAGE_SIZE - 1) : toN;
+
+          let tiles = '';
+          let shown = 0;
+          for (let n = pageStart; n <= pageEnd; n++) {
+            const st = (p.statuses && p.statuses[String(n)]) || 'unused';
+            if (stFilter !== 'ALL' && st !== stFilter) continue;
+            if (shown >= 250) break;
+            shown++;
+            const disp = formatSheetNo(p, n);
+            const tileCls = st === 'used' ? usedClass : (st === 'void' ? 'void' : 'unused');
+            const label = st === 'used' ? usedLabel : (st === 'void' ? 'ተበላሸ' : 'ያልተጠቀመ');
+            tiles += `<div class="sheet-tile ${tileCls}" data-kind="${kind}" data-book="${escHtml(p.id)}" data-num="${n}" title="ቁጥር ${escHtml(disp)} — ${label}">#${escHtml(disp)}<br><span style="font-size:10px;font-weight:600;">${label}</span></div>`;
+          }
+
+          const pagerHtml = (stFilter === 'ALL' && totalPages > 1)
+            ? `<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" data-page-book="${escHtml(p.id)}" data-page-dir="-1" ${curPage === 0 ? 'disabled' : ''}>← ቀዳሚ 50</button>
+                <span class="muted">ጥራዝ ${curPage + 1} ከ ${totalPages} (${escHtml(formatSheetNo(p, pageStart))} – ${escHtml(formatSheetNo(p, pageEnd))})</span>
+                <button type="button" class="btn btn-sm" data-page-book="${escHtml(p.id)}" data-page-dir="1" ${curPage >= totalPages - 1 ? 'disabled' : ''}>ቀጣይ 50 →</button>
+               </div>`
+            : '';
+
+          return `
+            <div class="pad-card ${cardClass}">
+              <div class="pad-head">
+                <div>
+                  <strong style="font-size:15px;">${escHtml(p.code)}</strong> — ${escHtml(person)}
+                  <div class="muted">${escHtml(p.woreda)} • የርክክብ ቀን (ኢ.አ.አ.)፡ ${escHtml(toEtDateStr(p.date))} • ከ <strong>${escHtml(formatSheetNo(p, fromN))}</strong> እስከ <strong>${escHtml(formatSheetNo(p, toN))}</strong> (${fmtMoney(c.total)} ቅጠል • ~${Math.ceil(c.total / 50)} ጥራዝ)</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <span class="badge ${kind === 'pad' ? 'ok' : 'blue'}">${usedLabel}፡ ${fmtMoney(c.used)}</span>
+                  <span class="badge">ያልተጠቀመ፡ ${fmtMoney(c.unused)}</span>
+                  <span class="badge danger">ተበላሸ፡ ${fmtMoney(c.voided)}</span>
+                  <span class="badge ${balanced ? 'accent' : 'danger'}">${balanced ? 'ተመጣጥኗል ✓' : 'ልዩነት አለ'}</span>
+                  <button type="button" class="btn btn-sm btn-danger" data-act="${deleteAct}" data-id="${escHtml(p.id)}">ሰርዝ</button>
+                </div>
+              </div>
+              <div class="sheet-grid">${tiles || '<span class="muted">በዚህ ማጣሪያ ምንም ቅጠል የለም።</span>'}</div>
+              ${pagerHtml}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderItemsTab(list) {
+        const f = document.getElementById('itemStatusFilter').value;
+        const items = list.filter(v => {
+          if (!v.heldType) return false;
+          if (f === 'HELD' && v.returned) return false;
+          if (f === 'RETURNED' && !v.returned) return false;
+          return true;
+        });
+        const tbody = document.getElementById('itemsBody');
+        if (!items.length) {
+          tbody.innerHTML = '<tr><td colspan="9" class="empty">ምንም የተያዘ ሰነድ ወይም ንብረት የለም።</td></tr>';
+          return;
+        }
+        tbody.innerHTML = items.map(v => `
+          <tr>
+            <td style="white-space:nowrap;">${escHtml(toEtDateStr(v.date))}</td>
+            <td><strong>${escHtml(v.driver)}</strong><br><span class="muted">${escHtml(v.plate || '')}</span></td>
+            <td>${escHtml(v.woreda)}${(v.kebele || v.location) ? `<br><span class="muted">${v.kebele ? escHtml(v.kebele) : ''}${v.kebele && v.location ? ' • ' : ''}${v.location ? escHtml(v.location) : ''}</span>` : ''}</td>
+            <td>${escHtml(v.heldType)}</td>
+            <td><code>${escHtml(v.archiveNo || '—')}</code></td>
+            <td>${v.ticketNo ? '#' + escHtml(v.ticketNo) : '—'}</td>
+            <td>${v.paymentReceiptNo ? '#' + escHtml(v.paymentReceiptNo) : '—'}</td>
+            <td><span class="badge ${v.returned ? 'ok' : 'warn'}">${v.returned ? 'ተመልሷል' : 'ተይዟል'}</span></td>
+            <td><button type="button" class="btn btn-sm" data-act="toggleReturn" data-id="${escHtml(v.id)}">${v.returned ? 'ወደ ተይዟል መልስ' : 'ተመልሷል በል'}</button></td>
+          </tr>
+        `).join('');
+      }
+
+      function renderSixMoTab(sixMo) {
+        const tbody = document.getElementById('sixMoBody');
+        if (!sixMo.length) {
+          tbody.innerHTML = '<tr><td colspan="10" class="empty">180 ቀን የሞላው መዝገብ የለም።</td></tr>';
+          return;
+        }
+        tbody.innerHTML = sixMo.map(v => {
+          const intr = getViolationInterest(v);
+          return `
+            <tr>
+              <td style="white-space:nowrap;">${escHtml(toEtDateStr(v.date))}</td>
+              <td class="num"><span class="badge danger">${daysBetween(v.date, null)} ቀን</span></td>
+              <td><strong>${escHtml(v.driver)}</strong></td>
+              <td>${escHtml(v.woreda)}${(v.kebele || v.location) ? `<br><span class="muted">${v.kebele ? escHtml(v.kebele) : ''}${v.kebele && v.location ? ' • ' : ''}${v.location ? escHtml(v.location) : ''}</span>` : ''}</td>
+              <td>${escHtml(v.violation)}</td>
+              <td class="num">${fmtMoney(v.fine)}</td>
+              <td class="num">${fmtMoney(intr)}</td>
+              <td class="num"><strong>${fmtMoney((Number(v.fine) || 0) + intr)}</strong></td>
+              <td><span class="badge ${v.paid ? 'ok' : 'danger'}">${v.paid ? 'ተከፍሏል' : 'አልተከፈለም'}</span></td>
+              <td>${v.heldType ? `${escHtml(v.heldType)} (${v.returned ? 'ተመልሷል' : 'ተይዟል'})` : '—'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function buildSummaryRows() {
+        return WOREDAS.map(w => {
+          const vs = state.violations.filter(v => v.woreda === w);
+          const ps = state.pads.filter(p => p.woreda === w);
+          const rs = state.receiptBooks.filter(r => r.woreda === w);
+          let padT = 0, padU = 0, recT = 0, recU = 0;
+          ps.forEach(p => { const c = getBookCounts(p); padT += c.total; padU += c.used; });
+          rs.forEach(r => { const c = getBookCounts(r); recT += c.total; recU += c.used; });
+          const paidFine = vs.filter(v => v.paid).reduce((s, v) => s + (Number(v.fine) || 0), 0);
+          const paidInt = vs.filter(v => v.paid).reduce((s, v) => s + getViolationInterest(v), 0);
+          const unpaidFine = vs.filter(v => !v.paid).reduce((s, v) => s + (Number(v.fine) || 0), 0);
+          const unpaidInt = vs.filter(v => !v.paid).reduce((s, v) => s + getViolationInterest(v), 0);
+          return {
+            woreda: w,
+            count: vs.length,
+            points: vs.reduce((s, v) => s + (Number(v.points) || 0), 0),
+            paidFine,
+            paidInt,
+            paidTotal: paidFine + paidInt,
+            unpaidFine,
+            unpaidInt,
+            held: vs.filter(v => v.heldType && !v.returned).length,
+            sixMo: vs.filter(v => daysBetween(v.date, null) >= 180).length,
+            padU, padT,
+            recU, recT
+          };
+        });
+      }
+
+      function renderSummaryTab() {
+        const wScope = getScopeWoreda();
+        document.getElementById('reportMetaLine').textContent =
+          `የሪፖርት ቀን፡ ${todayEtLabel()} • ወሰን፡ ${wScope === 'ALL' ? 'ሁሉም የቤንች ሸኮ ዞን ወረዳዎችና ከተማ አስተዳደሮች' : wScope} • ወለድ ቅንብር፡ ከ${state.settings.graceDays} ቀን በኋላ ${state.settings.dailyRatePct}%/ቀን`;
+
+        const rows = buildSummaryRows();
+        const submittedCount = rows.filter(r => r.count > 0 || r.padT > 0 || r.recT > 0).length;
+        const missingNames = rows.filter(r => r.count === 0 && r.padT === 0 && r.recT === 0).map(r => r.woreda.split(' ')[0]);
+        document.getElementById('woredaSubmissionBar').innerHTML =
+          `<strong>የወረዳ ሪፖርት መሰብሰቢያ፦</strong> ${submittedCount} / ${rows.length} ወረዳዎችና ከተማ አስተዳደሮች መረጃ አላቸው` +
+          (missingNames.length ? ` • ገና ያልላኩ (${missingNames.length})፡ ${escHtml(missingNames.join('፣ '))}` : ' • ሁሉም ወረዳዎች መረጃ አስገብተዋል ✓') +
+          `<div class="muted" style="margin-top:4px;">ብዙ የወረዳ <code>.json</code> ምትኬ ፋይሎችን በአንድ ጊዜ በመምረጥ «+ ከወረዳ JSON ሰብስብ (Merge)» ቁልፍን ይጫኑ — ያሉትን ሳይሰርዝ እና ሳይደግም ያዋህዳቸዋል።</div>`;
+        const tot = rows.reduce((a, r) => ({
+          count: a.count + r.count,
+          points: a.points + r.points,
+          paidFine: a.paidFine + r.paidFine,
+          paidInt: a.paidInt + r.paidInt,
+          paidTotal: a.paidTotal + r.paidTotal,
+          unpaidFine: a.unpaidFine + r.unpaidFine,
+          unpaidInt: a.unpaidInt + r.unpaidInt,
+          held: a.held + r.held,
+          sixMo: a.sixMo + r.sixMo,
+          padU: a.padU + r.padU,
+          padT: a.padT + r.padT,
+          recU: a.recU + r.recU,
+          recT: a.recT + r.recT
+        }), { count: 0, points: 0, paidFine: 0, paidInt: 0, paidTotal: 0, unpaidFine: 0, unpaidInt: 0, held: 0, sixMo: 0, padU: 0, padT: 0, recU: 0, recT: 0 });
+
+        document.getElementById('summaryBody').innerHTML = rows.map(r => `
+          <tr>
+            <td><strong>${escHtml(r.woreda)}</strong></td>
+            <td class="num">${fmtMoney(r.count)}</td>
+            <td class="num">${fmtMoney(r.points)}</td>
+            <td class="num">${fmtMoney(r.paidFine)}</td>
+            <td class="num">${fmtMoney(r.paidInt)}</td>
+            <td class="num"><strong>${fmtMoney(r.paidTotal)}</strong></td>
+            <td class="num">${fmtMoney(r.unpaidFine)}</td>
+            <td class="num" style="color:${r.unpaidInt > 0 ? 'var(--danger)' : 'var(--mute)'};">${fmtMoney(r.unpaidInt)}</td>
+            <td class="num">${fmtMoney(r.held)}</td>
+            <td class="num">${fmtMoney(r.sixMo)}</td>
+            <td class="num">${r.padU} / ${r.padT}</td>
+            <td class="num">${r.recU} / ${r.recT}</td>
+          </tr>
+        `).join('') + `
+          <tr style="background:#F0FDFA;font-weight:800;">
+            <td>የቤንች ሸኮ ዞን ድምር</td>
+            <td class="num">${fmtMoney(tot.count)}</td>
+            <td class="num">${fmtMoney(tot.points)}</td>
+            <td class="num">${fmtMoney(tot.paidFine)}</td>
+            <td class="num">${fmtMoney(tot.paidInt)}</td>
+            <td class="num">${fmtMoney(tot.paidTotal)}</td>
+            <td class="num">${fmtMoney(tot.unpaidFine)}</td>
+            <td class="num">${fmtMoney(tot.unpaidInt)}</td>
+            <td class="num">${fmtMoney(tot.held)}</td>
+            <td class="num">${fmtMoney(tot.sixMo)}</td>
+            <td class="num">${tot.padU} / ${tot.padT}</td>
+            <td class="num">${tot.recU} / ${tot.recT}</td>
+          </tr>
+        `;
+
+        // Data quality audit note before sending to Zone!
+        const paidMissingRec = state.violations.filter(v => v.paid && !v.paymentReceiptNo).length;
+        const missingTicket = state.violations.filter(v => !v.ticketNo).length;
+        const qBox = document.getElementById('reportQualityCheck');
+        const logDiv = document.getElementById('dispatchLogContainer');
+        const logs = Array.isArray(state.dispatchLog) ? state.dispatchLog : [];
+        if (!logs.length) {
+          logDiv.innerHTML = '<div class="empty">እስካሁን የተላከ ወይም የተቀበሉት የወረዳ መላኪያ የለም።</div>';
+        } else {
+          logDiv.innerHTML = logs.map(m => `
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border-light);gap:12px;flex-wrap:wrap;">
+              <div>
+                <span class="badge blue">${escHtml(m.period || '—')}</span>
+                <strong>${escHtml(m.fromWoreda || '—')}</strong>
+                <div class="muted">ያዘጋጀው፡ ${escHtml(m.preparedBy || '—')}${m.approvedBy ? ` • ያረጋገጠው፡ ${escHtml(m.approvedBy)}` : ''} • የመላኪያ ቀን (ኢ.አ.አ.)፡ ${escHtml(m.sentAt || '—')}</div>
+                ${m.note ? `<div class="muted" style="color:var(--ink-2);margin-top:2px;">«${escHtml(m.note)}»</div>` : ''}
+              </div>
+              <div class="muted" style="text-align:right;">
+                ጥፋት፡ <strong>${fmtMoney(m.count || 0)}</strong> • የተሰበሰበ፡ <strong>${fmtMoney(m.paidTotal || 0)} ብር</strong>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        if (paidMissingRec === 0 && missingTicket === 0) {
+          qBox.innerHTML = `<strong>የሪፖርት ጥራት ማረጋገጫ ✓</strong> — ሁሉም «ተከፍሏል» የተባሉ መዝገቦች የክፍያ ደረሰኝ ቁጥር አላቸው፣ ሁሉም ጥፋቶች የቅጣት ፓድ ቁጥር ተያይዞላቸዋል። ሪፖርቱ ወደ ዞን ለመላክ ዝግጁ ነው።`;
+        } else {
+          qBox.innerHTML = `<strong>የጥራት ማስጠንቀቂያ፦</strong> የክፍያ ደረሰኝ ቁጥር የሌላቸው «ተከፍሏል» መዝገቦች፡ <strong>${paidMissingRec}</strong> • የቅጣት ፓድ ቁጥር የሌላቸው ጥፋቶች፡ <strong>${missingTicket}</strong>። እባክዎ ወደ ዞን ከመላክዎ በፊት ያስተካክሉ።`;
+        }
+      }
+
+      function renderSettingsTab() {
+        document.getElementById('graceDaysInput').value = state.settings.graceDays;
+        document.getElementById('dailyRateInput').value = state.settings.dailyRatePct;
+        document.getElementById('maxInterestInput').value = state.settings.maxInterestPct || 0;
+
+        const trashDiv = document.getElementById('trashContainer');
+        if (!state.trash.length) {
+          trashDiv.innerHTML = '<div class="empty">መጣያው ባዶ ነው።</div>';
+        } else {
+          trashDiv.innerHTML = state.trash.map(t => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-light);gap:10px;flex-wrap:wrap;">
+              <div>
+                <span class="badge">${t.kind === 'pad' ? 'ቅጣት ፓድ' : (t.kind === 'receiptBook' ? 'ክፍያ ደረሰኝ' : 'ጥፋት')}</span>
+                <strong>${escHtml(t.label)}</strong>
+                <span class="muted"> • ${escHtml(t.deletedAt)}</span>
+              </div>
+              <button type="button" class="btn btn-sm" data-act="restoreTrash" data-id="${escHtml(t.id)}">መልስ</button>
+            </div>
+          `).join('');
+        }
+
+        const snapDiv = document.getElementById('snapshotsContainer');
+        if (!state.snapshots.length) {
+          snapDiv.innerHTML = '<div class="empty">እስካሁን Auto-Snapshot አልተቀመጠም። ለውጥ ሲያደርጉ እዚህ ይታያል።</div>';
+        } else {
+          snapDiv.innerHTML = state.snapshots.map(sn => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-light);gap:10px;flex-wrap:wrap;">
+              <div><strong>${escHtml(sn.reason)}</strong> <span class="muted">• ${escHtml(sn.time)}</span></div>
+              <button type="button" class="btn btn-sm" data-act="restoreSnap" data-id="${escHtml(sn.id)}">ወደዚህ መልስ</button>
+            </div>
+          `).join('');
+        }
+      }
+
+      function exportBackupJson() {
+        const w = getScopeWoreda();
+        const tag = w === 'ALL' ? 'bench_sheko_zone' : w.split(' ')[0];
+        const fname = `${tag}_backup_${todayIso()}.json`;
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('JSON ምትኬ ወርዷል፦ ' + fname);
+      }
+
+      function openPayModal(vId) {
+        const v = state.violations.find(x => x.id === vId);
+        if (!v) return;
+        payingViolationId = vId;
+        const payDate = todayIso();
+        setEthPickerIso('payDateInput', payDate);
+        document.getElementById('payReceiptInput').value = '';
+        updatePayBreakdown(v, payDate);
+        document.getElementById('payModal').classList.add('open');
+      }
+
+      function updatePayBreakdown(v, payDate) {
+        const intr = calcInterestAsOf(v, payDate);
+        const age = daysBetween(v.date, payDate);
+        document.getElementById('payModalSummary').innerHTML = `
+          <div style="font-weight:700;margin-bottom:6px;">${escHtml(v.driver)} — ${escHtml(v.violation)}</div>
+          <div class="pay-row"><span>የጥፋት ቀን (${age} ቀን ቆይቷል)</span><span>${escHtml(toEtDateStr(v.date))}</span></div>
+          <div class="pay-row"><span>ዋና ቅጣት</span><span>${fmtMoney(v.fine)} ብር</span></div>
+          <div class="pay-row"><span>ወለድ (ከ${state.settings.graceDays} ቀን በኋላ ${state.settings.dailyRatePct}%/ቀን)</span><span>${fmtMoney(intr)} ብር</span></div>
+          <div class="pay-row pay-total"><span>ጠቅላላ የሚከፈል</span><span>${fmtMoney((Number(v.fine) || 0) + intr)} ብር</span></div>
+        `;
+      }
+
+      function closePayModal() {
+        payingViolationId = null;
+        document.getElementById('payModal').classList.remove('open');
+      }
+
+      ['vDate', 'pDate', 'rbDate', 'payDateInput'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('change', syncEtDateHints); });
+      // Init
+      populateWoredaSelects();
+      initEthPicker('vDate');
+      initEthPicker('pDate');
+      initEthPicker('rbDate');
+      initEthPicker('payDateInput', (isoVal) => {
+        const v = state.violations.find(x => x.id === payingViolationId);
+        if (v) updatePayBreakdown(v, isoVal);
+      });
+      renderAll();
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          ['search', 'pads', 'receipts', 'items', 'sixmo', 'summary', 'settings'].forEach(t => {
+            document.getElementById('tab-' + t).classList.toggle('hidden', t !== activeTab);
+          });
+        });
+      });
+
+      document.getElementById('woredaFilter').addEventListener('change', renderAll);
+      document.getElementById('searchInput').addEventListener('input', () => renderSearchTab(scopedViolations()));
+      document.getElementById('payFilter').addEventListener('change', () => renderSearchTab(scopedViolations()));
+      document.getElementById('padFilterStatus').addEventListener('change', () => {
+        renderBookList(scopedPads(), 'padsContainer', 'padFilterStatus', 'pad', 'ticket-card', 'used', 'ተቀጣ', 'deletePad');
+      });
+      document.getElementById('receiptFilterStatus').addEventListener('change', () => {
+        renderBookList(scopedReceiptBooks(), 'receiptsContainer', 'receiptFilterStatus', 'receiptBook', 'receipt-card', 'used-blue', 'ተከፈለበት', 'deleteReceiptBook');
+      });
+      document.getElementById('itemStatusFilter').addEventListener('change', () => renderItemsTab(scopedViolations()));
+
+      document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          document.querySelector('.tab-btn[data-tab="search"]').click();
+          document.getElementById('searchInput').focus();
+        }
+      });
+
+      document.getElementById('quickDriverChips').addEventListener('click', e => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        document.getElementById('searchInput').value = chip.dataset.quick || '';
+        renderSearchTab(scopedViolations());
+      });
+
+      document.getElementById('btnQuickBackup').addEventListener('click', exportBackupJson);
+      document.getElementById('btnBackupJson').addEventListener('click', exportBackupJson);
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+      document.getElementById('btnPrintSummary').addEventListener('click', () => window.print());
+
+      // Violation Modal
+      document.getElementById('btnOpenViolation').addEventListener('click', () => {
+        setEthPickerIso('vDate', todayIso());
+        const sw = getScopeWoreda();
+        if (sw !== 'ALL') document.getElementById('vWoreda').value = sw;
+        document.getElementById('vPayReceiptWrap').classList.toggle('hidden', document.getElementById('vPaid').value !== 'PAID');
+        document.getElementById('violationModal').classList.add('open');
+      });
+      const closeViolationModal = () => document.getElementById('violationModal').classList.remove('open');
+      document.getElementById('btnCloseViolation').addEventListener('click', closeViolationModal);
+      document.getElementById('btnCancelViolation').addEventListener('click', closeViolationModal);
+
+      document.getElementById('vPaid').addEventListener('change', e => {
+        document.getElementById('vPayReceiptWrap').classList.toggle('hidden', e.target.value !== 'PAID');
+      });
+
+      document.getElementById('vPreset').addEventListener('change', e => {
+        if (!e.target.value) return;
+        const [label, pts, fine] = e.target.value.split('|');
+        document.getElementById('vViolation').value = label;
+        document.getElementById('vPoints').value = pts;
+        document.getElementById('vFine').value = fine;
+      });
+
+      document.getElementById('btnSaveViolation').addEventListener('click', () => {
+        const driver = document.getElementById('vDriver').value.trim();
+        const violation = document.getElementById('vViolation').value.trim();
+        const woreda = document.getElementById('vWoreda').value;
+        const date = document.getElementById('vDate').value || todayIso();
+        const isPaid = document.getElementById('vPaid').value === 'PAID';
+        const payRecNo = document.getElementById('vPaymentReceiptNo').value.trim();
+        const ticketNo = document.getElementById('vTicketNo').value.trim();
+
+        if (!driver || !violation) {
+          showToast('እባክዎ የአሽከርካሪ ስም እና የጥፋት ዝርዝር ያስገቡ።', true);
+          return;
+        }
+        if (isPaid && !payRecNo) {
+          showToast('«ተከፍሏል» ለማለት የክፍያ ደረሰኝ ቁጥር ማስገባት ግዴታ ነው።', true);
+          return;
+        }
+        const fine = Number(document.getElementById('vFine').value) || 0;
+        const newV = {
+          id: 'v_' + Date.now(),
+          date,
+          driver,
+          license: document.getElementById('vLicense').value.trim(),
+          plate: document.getElementById('vPlate').value.trim(),
+          woreda,
+          kebele: document.getElementById('vKebele').value.trim(),
+          location: document.getElementById('vLocation').value.trim(),
+          violation,
+          points: Number(document.getElementById('vPoints').value) || 0,
+          fine,
+          ticketNo: ticketNo || '',
+          paid: isPaid,
+          paymentReceiptNo: isPaid ? payRecNo : '',
+          paymentDate: isPaid ? todayIso() : '',
+          paidInterest: isPaid ? calcInterestAsOf({ date, fine }, todayIso()) : 0,
+          heldType: document.getElementById('vHeldType').value,
+          archiveNo: document.getElementById('vArchiveNo').value.trim(),
+          appealStatus: document.getElementById('vAppealStatus').value || 'NONE',
+          returned: false
+        };
+        state.violations.unshift(newV);
+        const padMarked = ticketNo ? markNumberInCollection(state.pads, ticketNo, woreda) : false;
+        const recMarked = (isPaid && payRecNo) ? markNumberInCollection(state.receiptBooks, payRecNo, woreda) : false;
+        saveState('አዲስ ጥፋት ተመዘገበ፡ ' + driver);
+        closeViolationModal();
+        ['vDriver', 'vLicense', 'vPlate', 'vKebele', 'vLocation', 'vTicketNo', 'vPaymentReceiptNo', 'vViolation', 'vArchiveNo'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        document.getElementById('vPreset').value = '';
+        document.getElementById('vPaid').value = 'UNPAID';
+        document.getElementById('vPayReceiptWrap').classList.add('hidden');
+        document.getElementById('vHeldType').value = '';
+        document.getElementById('vAppealStatus').value = 'NONE';
+        renderAll();
+        showToast(padMarked || recMarked ? 'ጥፋቱ ተመዝግቦ ተያያዥ ቁጥሮቹም ተዘምነዋል።' : 'ጥፋቱ በተሳካ ሁኔታ ተመዝግቧል።');
+      });
+
+      // Payment Modal
+      document.getElementById('btnClosePay').addEventListener('click', closePayModal);
+      document.getElementById('btnCancelPay').addEventListener('click', closePayModal);
+      document.getElementById('payDateInput').addEventListener('change', e => {
+        const v = state.violations.find(x => x.id === payingViolationId);
+        if (v) updatePayBreakdown(v, e.target.value);
+      });
+      document.getElementById('btnConfirmPay').addEventListener('click', () => {
+        const v = state.violations.find(x => x.id === payingViolationId);
+        if (!v) return;
+        const recNo = document.getElementById('payReceiptInput').value.trim();
+        const payDate = document.getElementById('payDateInput').value || todayIso();
+        if (!recNo) {
+          showToast('እባክዎ የክፍያ ደረሰኝ ቁጥሩን ያስገቡ።', true);
+          return;
+        }
+        v.paid = true;
+        v.paymentReceiptNo = recNo;
+        v.paymentDate = payDate;
+        v.paidInterest = calcInterestAsOf(v, payDate);
+        const recMarked = markNumberInCollection(state.receiptBooks, recNo, v.woreda);
+        saveState(`ክፍያ ተረጋገጠ፡ ${v.driver} (ደረሰኝ #${recNo})`);
+        closePayModal();
+        renderAll();
+        showToast(recMarked ? `ክፍያው ተረጋግጦ ደረሰኝ #${recNo} «ተከፈለበት» ተብሏል።` : `ክፍያው በደረሰኝ #${recNo} ተረጋግጧል።`);
+      });
+
+      // Ticket Pad Modal
+      const closePadModal = () => document.getElementById('padModal').classList.remove('open');
+      document.getElementById('btnOpenPad').addEventListener('click', () => {
+        setEthPickerIso('pDate', todayIso());
+        const sw = getScopeWoreda();
+        if (sw !== 'ALL') document.getElementById('pWoreda').value = sw;
+        document.getElementById('padModal').classList.add('open');
+      });
+      document.getElementById('btnClosePad').addEventListener('click', closePadModal);
+      document.getElementById('btnCancelPad').addEventListener('click', closePadModal);
+      document.getElementById('btnSavePad').addEventListener('click', () => {
+        const controller = document.getElementById('pController').value.trim();
+        const code = document.getElementById('pCode').value.trim();
+        const pFrom = parseSerial(document.getElementById('pFrom').value);
+        const pTo = parseSerial(document.getElementById('pTo').value);
+        const woreda = document.getElementById('pWoreda').value;
+        const date = document.getElementById('pDate').value || todayIso();
+        if (!controller || !code || !pFrom || !pTo) {
+          showToast('እባክዎ ተቆጣጣሪ ስም፣ የፓድ መለያ እና ከ–እስከ ቁጥሮችን ያስገቡ።', true);
+          return;
+        }
+        if (pTo.num < pFrom.num) {
+          showToast('«እስከ» ቁጥሩ ከ«ከ» ቁጥሩ ማነስ የለበትም።', true);
+          return;
+        }
+        const count = pTo.num - pFrom.num + 1;
+        if (count > 5000) {
+          showToast('በአንድ ጊዜ እስከ 5,000 ቅጠል (100 ጥራዝ) ብቻ መመዝገብ ይቻላል።', true);
+          return;
+        }
+        const statuses = {};
+        state.violations.forEach(v => {
+          const tp = parseSerial(v.ticketNo);
+          if (tp && tp.num >= pFrom.num && tp.num <= pTo.num && v.woreda === woreda) statuses[String(tp.num)] = 'used';
+        });
+        state.pads.unshift({ id: 'p_' + Date.now(), code, controller, woreda, date, from: pFrom.num, to: pTo.num, prefix: pFrom.prefix, padLen: pFrom.padLen, statuses });
+        saveState('አዲስ የቅጣት ፓድ ተመዘገበ፡ ' + code);
+        closePadModal();
+        ['pController', 'pCode', 'pFrom', 'pTo'].forEach(id => { document.getElementById(id).value = ''; });
+        renderAll();
+        showToast('የቅጣት ፓዱ ተመዝግቧል።');
+      });
+
+      // Receipt Book Modal
+      const closeRbModal = () => document.getElementById('receiptBookModal').classList.remove('open');
+      document.getElementById('btnOpenReceiptBook').addEventListener('click', () => {
+        setEthPickerIso('rbDate', todayIso());
+        const sw = getScopeWoreda();
+        if (sw !== 'ALL') document.getElementById('rbWoreda').value = sw;
+        document.getElementById('receiptBookModal').classList.add('open');
+      });
+      document.getElementById('btnCloseReceiptBook').addEventListener('click', closeRbModal);
+      document.getElementById('btnCancelReceiptBook').addEventListener('click', closeRbModal);
+      document.getElementById('btnSaveReceiptBook').addEventListener('click', () => {
+        const cashier = document.getElementById('rbCashier').value.trim();
+        const code = document.getElementById('rbCode').value.trim();
+        const rbFrom = parseSerial(document.getElementById('rbFrom').value);
+        const rbTo = parseSerial(document.getElementById('rbTo').value);
+        const woreda = document.getElementById('rbWoreda').value;
+        const date = document.getElementById('rbDate').value || todayIso();
+        if (!cashier || !code || !rbFrom || !rbTo) {
+          showToast('እባክዎ የገንዘብ ያዥ ስም፣ የደረሰኝ መለያ እና ከ–እስከ ቁጥሮችን ያስገቡ።', true);
+          return;
+        }
+        if (rbTo.num < rbFrom.num) {
+          showToast('«እስከ» ቁጥሩ ከ«ከ» ቁጥሩ ማነስ የለበትም።', true);
+          return;
+        }
+        const count = rbTo.num - rbFrom.num + 1;
+        if (count > 5000) {
+          showToast('በአንድ ጊዜ እስከ 5,000 ቅጠል (100 ጥራዝ) ብቻ መመዝገብ ይቻላል።', true);
+          return;
+        }
+        const statuses = {};
+        state.violations.forEach(v => {
+          const rp = parseSerial(v.paymentReceiptNo);
+          if (v.paid && rp && rp.num >= rbFrom.num && rp.num <= rbTo.num) statuses[String(rp.num)] = 'used';
+        });
+        state.receiptBooks.unshift({ id: 'rb_' + Date.now(), code, cashier, woreda, date, from: rbFrom.num, to: rbTo.num, prefix: rbFrom.prefix, padLen: rbFrom.padLen, statuses });
+        saveState('አዲስ የክፍያ ደረሰኝ ፓድ ተመዘገበ፡ ' + code);
+        closeRbModal();
+        ['rbCashier', 'rbCode', 'rbFrom', 'rbTo'].forEach(id => { document.getElementById(id).value = ''; });
+        renderAll();
+        showToast('የክፍያ ደረሰኝ ፓዱ ተመዝግቧል።');
+      });
+
+      // Delegated clicks
+      document.querySelector('main').addEventListener('click', e => {
+        const pBtn = e.target.closest('[data-page-book]');
+        if (pBtn) {
+          const bId = pBtn.dataset.pageBook;
+          const dir = Number(pBtn.dataset.pageDir) || 0;
+          bookPages[bId] = Math.max(0, (bookPages[bId] || 0) + dir);
+          renderAll();
+          return;
+        }
+
+        const tile = e.target.closest('.sheet-tile');
+        if (tile) {
+          const isRb = tile.dataset.kind === 'receiptBook';
+          const list = isRb ? state.receiptBooks : state.pads;
+          const book = list.find(b => b.id === tile.dataset.book);
+          if (!book) return;
+          const k = tile.dataset.num;
+          book.statuses = book.statuses || {};
+          const cur = book.statuses[k] || 'unused';
+          book.statuses[k] = cur === 'unused' ? 'used' : (cur === 'used' ? 'void' : 'unused');
+          saveState(`${book.code} ቅጠል #${k} ተቀየረ`, true);
+          renderAll();
+          return;
+        }
+
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const { act, id } = btn.dataset;
+
+        if (act === 'openPay') {
+          openPayModal(id);
+        } else if (act === 'remedial') {
+          const drvKey = btn.dataset.drv;
+          if (!drvKey) return;
+          openConfirm('የማስተካከያ ስልጠና (−4 ነጥብ · አንቀጽ 96)', 'አሽከርካሪው የእገዳ ደረጃ ከመድረሱ በፊት የማስተካከያ ስልጠና ማጠናቀቁን አረጋግጠው 4 ነጥብ መቀነስ ይፈልጋሉ?', () => {
+            state.trainingCredits = state.trainingCredits || {};
+            state.trainingCredits[drvKey] = (Number(state.trainingCredits[drvKey]) || 0) + 4;
+            saveState('የማስተካከያ ስልጠና (−4 ነጥብ) ተመዘገበ');
+            renderAll();
+            showToast('በአንቀጽ 96 መሠረት 4 ነጥብ ተቀንሷል።');
+          });
+        } else if (act === 'unpay') {
+          const v = state.violations.find(x => x.id === id);
+          if (!v) return;
+          window.bszRequireAdmin('ክፍያ መሰረዝ', `የ${v.driver} ክፍያ (ደረሰኝ #${v.paymentReceiptNo}) ወደ «አልተከፈለም» እንዲመለስ`, () => {
+            v.paid = false;
+            v.paymentReceiptNo = '';
+            v.paymentDate = '';
+            v.paidInterest = 0;
+            saveState('ክፍያ ተሰረዘ፡ ' + v.driver);
+            renderAll();
+            showToast('መዝገቡ ወደ ያልተከፈለ ተመልሷል።');
+          });
+        } else if (act === 'toggleReturn') {
+          const v = state.violations.find(x => x.id === id);
+          if (v) { v.returned = !v.returned; saveState('ሰነድ ሁኔታ ተቀየረ፡ ' + v.driver); renderAll(); }
+        } else if (act === 'deleteV') {
+          const vObj = state.violations.find(x => x.id === id);
+          if (!vObj) return;
+          window.bszRequireAdmin('ጥፋት መሰረዝ', `የ${vObj.driver} (${vObj.violation}) መዝገብ ወደ መጣያ እንዲላክ`, () => {
+            const idx = state.violations.findIndex(x => x.id === id);
+            if (idx > -1) {
+              const removed = state.violations.splice(idx, 1)[0];
+              state.trash.unshift({ id: 'tr_' + Date.now(), kind: 'violation', label: removed.driver + ' — ' + removed.violation, deletedAt: toEtDateTimeStr(new Date()), payload: removed });
+              saveState('ጥፋት ወደ መጣያ ተላከ፡ ' + removed.driver);
+              renderAll();
+              showToast('መዝገቡ ወደ መጣያ ተላከ።');
+            }
+          });
+        } else if (act === 'deletePad') {
+          const pObj = state.pads.find(x => x.id === id);
+          if (!pObj) return;
+          window.bszRequireAdmin('የቅጣት ፓድ መሰረዝ', `የቅጣት ፓድ ${pObj.code} (${pObj.controller}) ወደ መጣያ እንዲላክ`, () => {
+            const idx = state.pads.findIndex(x => x.id === id);
+            if (idx > -1) {
+              const removed = state.pads.splice(idx, 1)[0];
+              state.trash.unshift({ id: 'tr_' + Date.now(), kind: 'pad', label: removed.code + ' — ' + removed.controller, deletedAt: toEtDateTimeStr(new Date()), payload: removed });
+              saveState('የቅጣት ፓድ ወደ መጣያ ተላከ፡ ' + removed.code);
+              renderAll();
+              showToast('የቅጣት ፓዱ ወደ መጣያ ተላከ።');
+            }
+          });
+        } else if (act === 'deleteReceiptBook') {
+          const rObj = state.receiptBooks.find(x => x.id === id);
+          if (!rObj) return;
+          window.bszRequireAdmin('የክፍያ ደረሰኝ ርክክብ መሰረዝ', `የክፍያ ደረሰኝ ${rObj.code} (${rObj.cashier}) ወደ መጣያ እንዲላክ`, () => {
+            const idx = state.receiptBooks.findIndex(x => x.id === id);
+            if (idx > -1) {
+              const removed = state.receiptBooks.splice(idx, 1)[0];
+              state.trash.unshift({ id: 'tr_' + Date.now(), kind: 'receiptBook', label: removed.code + ' — ' + removed.cashier, deletedAt: toEtDateTimeStr(new Date()), payload: removed });
+              saveState('የክፍያ ደረሰኝ ፓድ ወደ መጣያ ተላከ፡ ' + removed.code);
+              renderAll();
+              showToast('የክፍያ ደረሰኝ ፓዱ ወደ መጣያ ተላከ።');
+            }
+          });
+        } else if (act === 'restoreTrash') {
+          const idx = state.trash.findIndex(x => x.id === id);
+          if (idx > -1) {
+            const t = state.trash.splice(idx, 1)[0];
+            if (t.kind === 'pad') state.pads.unshift(t.payload);
+            else if (t.kind === 'receiptBook') state.receiptBooks.unshift(t.payload);
+            else state.violations.unshift(t.payload);
+            saveState('ከመጣያ ተመለሰ፡ ' + t.label);
+            renderAll();
+            showToast('መዝገቡ በተሳካ ሁኔታ ተመልሷል።');
+          }
+        } else if (act === 'restoreSnap') {
+          const sn = state.snapshots.find(x => x.id === id);
+          if (sn) {
+            window.bszRequireAdmin('ወደ ቀደመ ምትኬ መመለስ', `ወደ «${sn.reason}» (${sn.time}) ለመመለስ`, () => {
+              const data = JSON.parse(sn.data);
+              state.settings = data.settings;
+              state.violations = data.violations;
+              state.pads = data.pads;
+              state.receiptBooks = data.receiptBooks || [];
+              state.trash = data.trash || [];
+              state.isDemo = !!data.isDemo;
+              saveState(null, true);
+              renderAll();
+              showToast('ዳታው ወደ ተመረጠው Snapshot ተመልሷል።');
+            });
+          }
+        }
+      });
+
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        const fn = pendingConfirm;
+        closeConfirm();
+        if (fn) fn();
+      });
+
+      document.getElementById('btnSaveInterest').addEventListener('click', () => {
+        state.settings.graceDays = Math.max(0, Number(document.getElementById('graceDaysInput').value) || 0);
+        state.settings.dailyRatePct = Math.max(0, Number(document.getElementById('dailyRateInput').value) || 0);
+          state.settings.maxInterestPct = Math.max(0, Number(document.getElementById('maxInterestInput').value) || 0);
+        saveState('የወለድ ቅንብር ተዘምኗል');
+        renderAll();
+        showToast('የወለድ ቅንብሩ ተቀምጧል።');
+      });
+
+      document.getElementById('btnEmptyTrash').addEventListener('click', () => {
+        if (!state.trash.length) return;
+        window.bszRequireAdmin('መጣያ ማጽዳት', 'በመጣያ ውስጥ ያሉ ሁሉም መዝገቦች በቋሚነት ይሰረዛሉ።', () => {
+          state.trash = [];
+          saveState('መጣያ ጸዳ');
+          renderAll();
+          showToast('መጣያው ጸድቷል።');
+        });
+      });
+
+      document.getElementById('btnClearLive').addEventListener('click', () => {
+        window.bszRequireAdmin('ሁሉንም ዳታ ማጽዳት', 'ሁሉም ጥፋቶች፣ ፓዶችና ደረሰኞች ይጸዳሉ።', () => {
+          state.violations = [];
+          state.pads = [];
+          state.receiptBooks = [];
+          state.trash = [];
+          state.trainingCredits = {};
+          state.isDemo = false;
+          saveState('ሁሉም ዳታ ለትክክለኛ ስራ ጸዳ');
+          renderAll();
+          showToast('ሁሉም ዳታ ጸድቷል — ለትክክለኛ ስራ ዝግጁ ነው።');
+        });
+      });
+
+      document.getElementById('btnLoadDemo').addEventListener('click', () => {
+        openConfirm('የሙከራ ዳታ መጫን', 'የአሁኑን መዝገብ በሙከራ ዳታ (Demo Data) መተካት ይፈልጋሉ?', () => {
+          state = buildDemoState();
+          saveState(null, true);
+          renderAll();
+          showToast('የሙከራ ዳታ ተጭኗል።');
+        });
+      });
+
+      document.getElementById('btnRestoreTrigger').addEventListener('click', () => {
+        document.getElementById('restoreFileInput').click();
+      });
+
+      document.getElementById('restoreFileInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = cleanImport(JSON.parse(ev.target.result));
+            if (!parsed || !Array.isArray(parsed.violations) || !Array.isArray(parsed.pads)) {
+              throw new Error('bad format');
+            }
+            window.bszRequireAdmin('ምትኬ መመለስ', `አሁን ያሉት ${state.violations.length} መዝገቦች በፋይሉ ${parsed.violations.length} መዝገቦች ይተካሉ።`, () => {
+              saveState('ምትኬ ከመመለሱ በፊት');
+              state.settings = parsed.settings || state.settings;
+              state.violations = parsed.violations;
+              state.pads = parsed.pads;
+              ['receiptBooks', 'trash', 'dispatchLog'].forEach(k => { state[k] = Array.isArray(parsed[k]) ? parsed[k] : []; });
+              state.trainingCredits = parsed.trainingCredits || {};
+              state.isDemo = false;
+              const ok = saveState('JSON ምትኬ ተመለሰ');
+              renderAll();
+              if (ok) showToast('የJSON ምትኬው በተሳካ ሁኔታ ተመልሷል።');
+            });
+          } catch (err) {
+            showToast('ትክክለኛ የJSON ምትኬ ፋይል አይደለም።', true);
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Multi-file Woreda JSON Merge (Consolidate into Zone without overwriting!)
+      document.getElementById('btnMergeWoredasTrigger').addEventListener('click', () => {
+        document.getElementById('mergeFilesInput').click();
+      });
+
+      document.getElementById('mergeFilesInput').addEventListener('change', async e => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        let filesOk = 0, filesBad = 0;
+        let addV = 0, skipV = 0, addP = 0, addR = 0;
+
+        const existingV = new Set(state.violations.map(x => x.id));
+        const existingP = new Set(state.pads.map(x => x.id));
+        const existingR = new Set(state.receiptBooks.map(x => x.id));
+
+        for (const file of files) {
+          try {
+            const text = await file.text();
+            const parsed = cleanImport(JSON.parse(text));
+            if (!parsed || !Array.isArray(parsed.violations)) { filesBad++; continue; }
+            filesOk++;
+            if (parsed.submissionMeta && parsed.submissionMeta.fromWoreda) {
+              state.dispatchLog = Array.isArray(state.dispatchLog) ? state.dispatchLog : [];
+              const existsMeta = state.dispatchLog.some(x => x.id && x.id === parsed.submissionMeta.id);
+              if (!existsMeta) state.dispatchLog.unshift(parsed.submissionMeta);
+            }
+
+            parsed.violations.forEach(v => {
+              if (!v || !v.id) return;
+              if (existingV.has(v.id)) { skipV++; return; }
+              existingV.add(v.id);
+              state.violations.push(v);
+              addV++;
+            });
+
+            if (Array.isArray(parsed.pads)) {
+              parsed.pads.forEach(p => {
+                if (!p || !p.id || existingP.has(p.id)) return;
+                existingP.add(p.id);
+                state.pads.push(p);
+                addP++;
+              });
+            }
+
+            if (Array.isArray(parsed.receiptBooks)) {
+              parsed.receiptBooks.forEach(r => {
+                if (!r || !r.id || existingR.has(r.id)) return;
+                existingR.add(r.id);
+                state.receiptBooks.push(r);
+                addR++;
+              });
+            }
+          } catch (err) {
+            filesBad++;
+          }
+        }
+
+        if (filesOk > 0) {
+          state.isDemo = false;
+          saveState(`ከወረዳ JSON ተዋህዷል (${filesOk} ፋይል)`);
+          renderAll();
+        }
+        const log = document.getElementById('mergeResultLog');
+        log.classList.remove('hidden');
+        log.innerHTML = `<strong>የውህደት ውጤት፦</strong> ${filesOk} ፋይል ተነቧል` +
+          (filesBad ? ` (${filesBad} አልተነበበም)` : '') +
+          ` • አዲስ ጥፋቶች፡ <strong>${addV}</strong>` +
+          (skipV ? ` (ድግግሞሽ የታለፉ፡ ${skipV})` : '') +
+          ` • አዲስ ቅጣት ፓድ፡ <strong>${addP}</strong> • አዲስ ክፍያ ደረሰኝ፡ <strong>${addR}</strong>።`;
+        showToast(filesOk > 0 ? `${filesOk} የወረዳ ፋይል ተዋህዷል (+${addV} ጥፋት)።` : 'ትክክለኛ የJSON ፋይል አልተገኘም።', filesOk === 0);
+        e.target.value = '';
+      });
+
+      // Woreda-to-Zone Dispatch Modal & Transmittal Package
+      function getDispatchStats(woreda) {
+        const vs = state.violations.filter(v => v.woreda === woreda);
+        const ps = state.pads.filter(p => p.woreda === woreda);
+        const rs = state.receiptBooks.filter(r => r.woreda === woreda);
+        const paidFine = vs.filter(v => v.paid).reduce((a, v) => a + (Number(v.fine) || 0), 0);
+        const paidInt = vs.filter(v => v.paid).reduce((a, v) => a + getViolationInterest(v), 0);
+        const unpaidFine = vs.filter(v => !v.paid).reduce((a, v) => a + (Number(v.fine) || 0), 0);
+        const unpaidInt = vs.filter(v => !v.paid).reduce((a, v) => a + getViolationInterest(v), 0);
+        const held = vs.filter(v => v.heldType && !v.returned).length;
+        const sixMo = vs.filter(v => daysBetween(v.date, null) >= 180).length;
+        const missingRec = vs.filter(v => v.paid && !v.paymentReceiptNo).length;
+        const missingTik = vs.filter(v => !v.ticketNo).length;
+        return { vs, ps, rs, paidFine, paidInt, paidTotal: paidFine + paidInt, unpaidFine, unpaidInt, held, sixMo, missingRec, missingTik };
+      }
+
+      function updateDispatchPreview() {
+        const w = document.getElementById('dWoreda').value;
+        const st = getDispatchStats(w);
+        document.getElementById('dispatchPreviewBox').innerHTML = `
+          <div style="font-weight:700;margin-bottom:6px;">${escHtml(w)} — ለዞን የሚላክ ማጠቃለያ</div>
+          <div class="pay-row"><span>የተመዘገቡ ጥፋቶች (6+ ወር፡ ${st.sixMo})</span><span><strong>${fmtMoney(st.vs.length)}</strong></span></div>
+          <div class="pay-row"><span>ጠቅላላ የተሰበሰበ (ዋና፡ ${fmtMoney(st.paidFine)} • ወለድ፡ ${fmtMoney(st.paidInt)})</span><span><strong>${fmtMoney(st.paidTotal)} ብር</strong></span></div>
+          <div class="pay-row"><span>ያልተከፈለ (ዋና፡ ${fmtMoney(st.unpaidFine)} • ወለድ፡ ${fmtMoney(st.unpaidInt)})</span><span>${fmtMoney(st.unpaidFine + st.unpaidInt)} ብር</span></div>
+          <div class="pay-row"><span>የቅጣት ፓዶች / የክፍያ ደረሰኝ ፓዶች</span><span>${st.ps.length} / ${st.rs.length}</span></div>
+          <div class="pay-row"><span>ያልተመለሱ ሰነዶች</span><span>${st.held}</span></div>
+          <div style="margin-top:6px;font-size:12.5px;font-weight:700;color:${(st.missingRec || st.missingTik) ? 'var(--danger)' : 'var(--ok)'};">
+            ${(st.missingRec || st.missingTik)
+              ? `ማስጠንቀቂያ፡ ደረሰኝ የሌለው ክፍያ (${st.missingRec}) • ፓድ ቁ. የሌለው ጥፋት (${st.missingTik})`
+              : 'የመረጃ ጥራት ማረጋገጫ ✓ — ለመላክ ዝግጁ ነው'}
+          </div>
+        `;
+      }
+
+      const closeDispatchModal = () => document.getElementById('dispatchModal').classList.remove('open');
+      document.getElementById('btnOpenDispatch').addEventListener('click', () => {
+        const sw = getScopeWoreda();
+        if (sw !== 'ALL') document.getElementById('dWoreda').value = sw;
+        if (!document.getElementById('dPeriod').value) document.getElementById('dPeriod').value = currentEtYearMonth();
+        updateDispatchPreview();
+        document.getElementById('dispatchModal').classList.add('open');
+      });
+      document.getElementById('dWoreda').addEventListener('change', updateDispatchPreview);
+      document.getElementById('btnCloseDispatch').addEventListener('click', closeDispatchModal);
+      document.getElementById('btnCancelDispatch').addEventListener('click', closeDispatchModal);
+
+      document.getElementById('btnDownloadDispatch').addEventListener('click', () => {
+        const w = document.getElementById('dWoreda').value;
+        const period = document.getElementById('dPeriod').value.trim() || currentEtYearMonth();
+        const preparedBy = document.getElementById('dPreparedBy').value.trim();
+        const approvedBy = document.getElementById('dApprovedBy').value.trim();
+        const note = document.getElementById('dNote').value.trim();
+        if (!preparedBy) {
+          showToast('እባክዎ ያዘጋጀውን ባለሙያ ስም ያስገቡ።', true);
+          return;
+        }
+        const st = getDispatchStats(w);
+        const meta = {
+          id: 'dm_' + Date.now(),
+          fromWoreda: w,
+          period,
+          preparedBy,
+          approvedBy,
+          note,
+          sentAt: toEtDateTimeStr(new Date()),
+          count: st.vs.length,
+          paidTotal: st.paidTotal
+        };
+        const payload = {
+          format: 'BSZ_WOREDA_DISPATCH_V1',
+          submissionMeta: meta,
+          settings: state.settings,
+          violations: st.vs,
+          pads: st.ps,
+          receiptBooks: st.rs
+        };
+        const slug = w.split(' ')[0].replace(/[^a-zA-Z0-9ሀ-፿]/g, '_');
+        const fname = `BSZ_${slug}_${period.replace(/\s+/g, '_')}_dispatch.json`;
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+
+        state.dispatchLog = Array.isArray(state.dispatchLog) ? state.dispatchLog : [];
+        state.dispatchLog.unshift(meta);
+        saveState(`ወደ ዞን መላኪያ ተዘጋጀ፡ ${w}`);
+        closeDispatchModal();
+        renderAll();
+        showToast('የወረዳ መላኪያ ፋይል ወርዷል፦ ' + fname);
+      });
+
+      document.getElementById('btnPrintDispatchCover').addEventListener('click', () => {
+        const w = document.getElementById('dWoreda').value;
+        document.getElementById('woredaFilter').value = w;
+        renderAll();
+        closeDispatchModal();
+        document.querySelector('.tab-btn[data-tab="summary"]').click();
+        window.print();
+      });
+
+      // CSV Exports
+      document.getElementById('btnExportViolationsCsv').addEventListener('click', () => {
+        const rows = scopedViolations().map(v => {
+          const intr = getViolationInterest(v);
+          return [toEtDateStr(v.date), v.date, v.driver, v.license, v.plate, v.woreda, v.kebele || '', v.location || '', v.violation, v.ticketNo || '', v.paymentReceiptNo || '', v.paymentDate ? toEtDateStr(v.paymentDate) : '', v.points, v.fine, intr, (Number(v.fine) || 0) + intr, v.paid ? 'ተከፍሏል' : 'አልተከፈለም', v.heldType || '', v.archiveNo || '', v.returned ? 'ተመልሷል' : (v.heldType ? 'ተይዟል' : '')];
+        });
+        downloadCsv(`bench_sheko_violations_${todayIso()}.csv`,
+          ['ቀን (ኢ.አ.አ.)', 'ቀን (ISO)', 'አሽከርካሪ', 'መንጃ ፈቃድ', 'ታርጋ', 'ወረዳ/ከተማ', 'ቀበሌ', 'ቦታ', 'ጥፋት', 'የቅጣት ፓድ ቁ.', 'የክፍያ ደረሰኝ ቁ.', 'የክፍያ ቀን', 'ነጥብ', 'ዋና ቅጣት', 'ወለድ', 'ጠቅላላ', 'ክፍያ ሁኔታ', 'የተያዘ ሰነድ', 'ማህደር ቁጥር', 'ሰነድ ሁኔታ'],
+          rows);
+      });
+
+      document.getElementById('btnExportPadsCsv').addEventListener('click', () => {
+        const rows = scopedPads().map(p => {
+          const c = getBookCounts(p);
+          return [p.code, p.controller, p.woreda, toEtDateStr(p.date), p.from, p.to, c.total, c.used, c.unused, c.voided];
+        });
+        downloadCsv(`bench_sheko_ticket_pads_${todayIso()}.csv`,
+          ['የቅጣት ፓድ መለያ', 'ተቆጣጣሪ', 'ወረዳ/ከተማ', 'ቀን', 'ከ', 'እስከ', 'ጠቅላላ', 'ተቀጣ', 'ያልተቀጣ', 'ተበላሸ'],
+          rows);
+      });
+
+      document.getElementById('btnExportReceiptsCsv').addEventListener('click', () => {
+        const rows = scopedReceiptBooks().map(p => {
+          const c = getBookCounts(p);
+          return [p.code, p.cashier, p.woreda, toEtDateStr(p.date), p.from, p.to, c.total, c.used, c.unused, c.voided];
+        });
+        downloadCsv(`bench_sheko_payment_receipts_${todayIso()}.csv`,
+          ['የክፍያ ደረሰኝ መለያ', 'ገንዘብ ያዥ', 'ወረዳ/ከተማ', 'የርክክብ ቀን (ኢ.አ.አ.)', 'ከ', 'እስከ', 'ጠቅላላ', 'ተከፈለበት', 'ያልተጠቀመ', 'ተበላሸ'],
+          rows);
+      });
+
+      document.getElementById('btnExportItemsCsv').addEventListener('click', () => {
+        const rows = scopedViolations().filter(v => v.heldType).map(v => [
+          v.date, v.driver, v.plate, v.woreda, v.kebele || '', v.location || '', v.heldType, v.archiveNo, v.ticketNo || '', v.paymentReceiptNo || '', v.returned ? 'ተመልሷል' : 'ተይዟል'
+        ]);
+        downloadCsv(`bench_sheko_confiscated_${todayIso()}.csv`,
+          ['ቀን (ኢ.አ.አ.)', 'ቀን (ISO)', 'አሽከርካሪ', 'ታርጋ', 'ወረዳ/ከተማ', 'ቀበሌ', 'ቦታ', 'የተያዘው አይነት', 'ማህደር ቁጥር', 'የቅጣት ፓድ', 'የክፍያ ደረሰኝ', 'ሁኔታ'],
+          rows);
+      });
+
+      document.getElementById('btnExportSixMoCsv').addEventListener('click', () => {
+        const rows = scopedViolations().filter(v => daysBetween(v.date, null) >= 180).map(v => {
+          const intr = getViolationInterest(v);
+          return [toEtDateStr(v.date), v.date, daysBetween(v.date, null), v.driver, v.woreda, v.kebele || '', v.location || '', v.violation, v.fine, intr, (Number(v.fine) || 0) + intr, v.paid ? 'ተከፍሏል' : 'አልተከፈለም', v.heldType || ''];
+        });
+        downloadCsv(`bench_sheko_6plus_months_${todayIso()}.csv`,
+          ['ቀን (ኢ.አ.አ.)', 'ቀን (ISO)', 'ያለፈበት ቀን', 'አሽከርካሪ', 'ወረዳ/ከተማ', 'ቀበሌ', 'ቦታ', 'ጥፋት', 'ዋና ቅጣት', 'ወለድ', 'ጠቅላላ', 'ክፍያ', 'ሰነድ'],
+          rows);
+      });
+
+      document.getElementById('btnExportSummaryCsv').addEventListener('click', () => {
+        const rows = buildSummaryRows().map(r => [
+          r.woreda, r.count, r.points, r.paidFine, r.paidInt, r.paidTotal, r.unpaidFine, r.unpaidInt, r.held, r.sixMo, r.padU, r.padT, r.recU, r.recT
+        ]);
+        downloadCsv(`bench_sheko_zone_report_${todayIso()}.csv`,
+          ['ወረዳ/ከተማ አስተዳደር', 'ጥፋቶች', 'ነጥቦች', 'የተከፈለ ዋና', 'የተሰበሰበ ወለድ', 'ጠቅላላ የተሰበሰበ', 'ያልተከፈለ ዋና', 'ያልተከፈለ ወለድ', 'ያልተመለሰ ሰነድ', '6+ ወር', 'ቅጣት ፓድ ተቀጣ', 'ቅጣት ፓድ ጠቅላላ', 'ክፍያ ደረሰኝ ተከፈለ', 'ክፍያ ደረሰኝ ጠቅላላ'],
+          rows);
+      });
+    })();
+  </script>
+
+<!-- ===== SECURITY & IMMUTABLE AUDIT MODULE (BENCH SHEKO ZONE) ===== -->
+<style>
+  #secOverlay {
+    position: fixed; inset: 0; z-index: 99999;
+    background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .sec-card {
+    background: #FFFFFF; color: #0F172A; width: 100%; max-width: 440px;
+    border-radius: 14px; padding: 26px; box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  .sec-card h2 { margin: 0 0 6px; font-size: 20px; color: #0F766E; }
+  .sec-card p { margin: 0 0 14px; font-size: 13px; color: #475569; line-height: 1.5; }
+  .sec-input {
+    width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1;
+    border-radius: 8px; font-size: 14px; margin: 4px 0 12px; box-sizing: border-box;
+  }
+  .sec-btn {
+    width: 100%; padding: 11px; border: 0; border-radius: 8px;
+    background: #0F766E; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+  }
+  .sec-btn:hover { background: #115E59; }
+  .sec-err { color: #BE123C; font-size: 12.5px; margin-bottom: 10px; min-height: 18px; font-weight: 600; }
+  #secFab {
+    position: fixed; bottom: 16px; left: 16px; z-index: 9990; display: flex; gap: 8px;
+  }
+  .sec-mini {
+    border: 0; border-radius: 999px; padding: 8px 14px; font-size: 12px;
+    font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.22);
+  }
+  #auditModal, #adminAuthModal {
+    position: fixed; inset: 0; z-index: 99998; background: rgba(15,23,42,.68);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  #auditBox {
+    background: #fff; border-radius: 12px; width: 100%; max-width: 860px;
+    max-height: 85vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  #auditBox table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  #auditBox th, #auditBox td { border: 1px solid #E2E8F0; padding: 7px 8px; text-align: left; }
+  #auditBox th { background: #F1F5F9; position: sticky; top: 0; }
+  @media print { #secFab, #secOverlay, #auditModal, #adminAuthModal { display: none !important; } }
+</style>
+
+<div id="secOverlay">
+  <div class="sec-card" id="secCard"></div>
+</div>
+
+<div id="secFab">
+  <button type="button" class="sec-mini" style="background:#0F172A;color:#fff" id="btnOpenAudit">የኦዲት መዝገብ</button>
+  <button type="button" class="sec-mini" style="background:#0F766E;color:#fff" id="btnChangePwFab">ይለፍ ቀይር</button>
+  <button type="button" class="sec-mini" style="background:#BE123C;color:#fff" id="btnLockApp">ቆልፍ</button>
+</div>
+
+<div id="adminAuthModal" role="dialog" aria-modal="true">
+  <div class="sec-card" style="max-width:410px;">
+    <h2 id="adminAuthTitle" style="color:#BE123C;">የአስተዳዳሪ ማረጋገጫ</h2>
+    <p id="adminAuthMsg"></p>
+    <div class="sec-err" id="adminAuthErr"></div>
+    <label for="adminAuthPw" style="font-size:12px;font-weight:700;">የአስተዳዳሪ ይለፍ ቃል *</label>
+    <input type="password" id="adminAuthPw" class="sec-input" placeholder="ይለፍ ቃል ያስገቡ...">
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="sec-btn" id="adminAuthCancel" style="background:#64748B;">ሰርዝ</button>
+      <button type="button" class="sec-btn" id="adminAuthOk" style="background:#BE123C;">አረጋግጥ እና ፈጽም</button>
+    </div>
+  </div>
+</div>
+
+<div id="auditModal" role="dialog" aria-modal="true">
+  <div id="auditBox">
+    <div style="padding:14px 18px;background:#0F172A;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <strong>የማይሰረዝ የደህንነትና ኦዲት መዝገብ (Audit Log)</strong>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="btnExportAuditCsv" style="padding:6px 10px;border:0;border-radius:6px;background:#0F766E;color:#fff;cursor:pointer;font-weight:700;">CSV አውርድ</button>
+        <button type="button" id="btnCloseAudit" style="padding:6px 10px;border:0;border-radius:6px;background:#475569;color:#fff;cursor:pointer;font-weight:700;">ዝጋ</button>
+      </div>
+    </div>
+    <div style="padding:12px;overflow:auto;flex:1;">
+      <table>
+        <thead><tr><th>#</th><th>ቀንና ሰዓት (ኢ.አ.አ.)</th><th>ተግባር</th><th>ዝርዝር</th><th>ሁኔታ</th></tr></thead>
+        <tbody id="auditTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const SEC_KEY = 'bsz_security_cfg_v1';
+  const AUDIT_KEY = 'bsz_audit_log_v1';
+  const MAX_FAILS = 5;
+  const LOCK_MS = 5 * 60 * 1000;
+  const IDLE_MS = 15 * 60 * 1000;
+  const ET_M = ['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጷጉሜን'];
+
+  function etNowStr() {
+    const d = new Date();
+    const dt = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const jdn = Math.floor(dt.getTime() / 86400000) + 2440588;
+    let y = Math.floor((4 * (jdn - 1724221) + 1463) / 1461);
+    const sj = (yr) => 1724221 + 365 * (yr - 1) + Math.floor(yr / 4);
+    while (sj(y + 1) <= jdn) y++;
+    while (sj(y) > jdn) y--;
+    const diff = jdn - sj(y);
+    const m = Math.floor(diff / 30) + 1;
+    const day = (diff % 30) + 1;
+    return `${ET_M[m - 1] || ''} ${day} ${y} ዓ.ም. ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+
+  function escSec(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  async function sha256(text) {
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('BSZ-SALT::' + text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    let h = 2166136261;
+    const s = 'BSZ-SALT::' + text;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function loadCfg() { try { return JSON.parse(localStorage.getItem(SEC_KEY)) || null; } catch (e) { return null; } }
+  function saveCfg(c) { try { localStorage.setItem(SEC_KEY, JSON.stringify(c)); } catch (e) {} }
+
+  function addAudit(action, detail, status) {
+    let logs = [];
+    try { logs = JSON.parse(localStorage.getItem(AUDIT_KEY)) || []; } catch (e) {}
+    logs.unshift({ ts: etNowStr(), action: String(action || ''), detail: String(detail || ''), status: String(status || 'INFO') });
+    if (logs.length > 2000) logs.length = 2000;
+    try { localStorage.setItem(AUDIT_KEY, JSON.stringify(logs)); } catch (e) {}
+  }
+
+  async function ensureInit() {
+    let cfg = loadCfg();
+    if (!cfg || !cfg.pwHash) {
+      cfg = { pwHash: null, mustChange: true, fails: 0, lockUntil: 0 };
+      saveCfg(cfg);
+      addAudit('ስርዓት ተጀመረ', 'በመጀመሪያ መግቢያ የአስተዳዳሪ ይለፍ ቃል ይዘጋጃል', 'INFO');
+    }
+    return cfg;
+  }
+
+  const overlay = document.getElementById('secOverlay');
+  const card = document.getElementById('secCard');
+  let idleTimer = null;
+  let pendingAdminCb = null;
+
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    if (overlay.style.display === 'none') {
+      idleTimer = setTimeout(() => {
+        addAudit('ራስ-ሰር መቆለፊያ', 'ለ15 ደቂቃ እንቅስቃሴ ስላልነበረ ተቆልፏል', 'LOCK');
+        showLogin();
+      }, IDLE_MS);
+    }
+  }
+  ['click', 'keydown', 'mousemove'].forEach(ev => document.addEventListener(ev, resetIdle, { passive: true }));
+
+  async function showLogin() {
+    const cfg = await ensureInit();
+    if (!cfg.pwHash || cfg.mustChange) { showChangePassword(true); return; }
+    overlay.style.display = 'flex';
+    const locked = (cfg.lockUntil || 0) > Date.now();
+    card.innerHTML = `
+      <h2>የቤንች ሸኮ ዞን ትራንስፖርት</h2>
+      <p>መተግበሪያው በጠንካራ ደህንነት ተቆልፏል። እባክዎ የአስተዳዳሪ ይለፍ ቃል ያስገቡ።</p>
+      <div class="sec-err" id="secErr">${locked ? 'በብዙ ስህተት ምክንያት ለ5 ደቂቃ ተዘግቷል።' : ''}</div>
+      <label for="secPw" style="font-size:12px;font-weight:700;">የይለፍ ቃል</label>
+      <input type="password" id="secPw" class="sec-input" placeholder="ይለፍ ቃል ያስገቡ..." ${locked ? 'disabled' : ''}>
+      <button type="button" class="sec-btn" id="secLoginBtn" ${locked ? 'disabled' : ''}>ግባ</button>
+    `;
+    const pwEl = document.getElementById('secPw');
+    const errEl = document.getElementById('secErr');
+    const doLogin = async () => {
+      const c = loadCfg();
+      if ((c.lockUntil || 0) > Date.now()) { errEl.textContent = 'እባክዎ ትንሽ ቆይተው ይሞክሩ።'; return; }
+      const h = await sha256(pwEl.value);
+      if (h === c.pwHash) {
+        c.fails = 0; c.lockUntil = 0; saveCfg(c);
+        addAudit('መግቢያ', 'አስተዳዳሪ በስኬት ገባ', 'OK');
+        if (c.mustChange) showChangePassword(true);
+        else { overlay.style.display = 'none'; resetIdle(); }
+      } else {
+        c.fails = (c.fails || 0) + 1;
+        if (c.fails >= MAX_FAILS) {
+          c.lockUntil = Date.now() + LOCK_MS;
+          c.fails = 0;
+          addAudit('የተሳሳተ ሙከራ', '5 ጊዜ ተሳስቷል — ለ5 ደቂቃ ተዘጋ', 'ALERT');
+          errEl.textContent = '5 ጊዜ ተሳስተዋል! ለ5 ደቂቃ ተዘግቷል።';
+        } else {
+          addAudit('የተሳሳተ ሙከራ', `ሙከራ ${c.fails}/${MAX_FAILS}`, 'FAIL');
+          errEl.textContent = `የተሳሳተ ይለፍ ቃል (${c.fails}/${MAX_FAILS})`;
+        }
+        saveCfg(c);
+      }
+    };
+    document.getElementById('secLoginBtn').onclick = doLogin;
+    pwEl.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+    setTimeout(() => pwEl.focus(), 60);
+  }
+
+  function showChangePassword(forced) {
+    overlay.style.display = 'flex';
+    card.innerHTML = `
+      <h2>${forced ? 'አዲስ ይለፍ ቃል ያዘጋጁ (ግዴታ)' : 'የይለፍ ቃል መቀየሪያ'}</h2>
+      <p>${forced ? 'እባክዎ የራስዎን የአስተዳዳሪ ይለፍ ቃል ያዘጋጁ። ቢያንስ 8 ቁምፊ ይጠቀሙ።' : 'አዲስ ጠንካራ ይለፍ ቃል (ቢያንስ 8 ቁምፊ) ያስገቡ።'}</p>
+      <div class="sec-err" id="secChangeErr"></div>
+      <label for="secNew1" style="font-size:12px;font-weight:700;">አዲስ ይለፍ ቃል</label>
+      <input type="password" id="secNew1" class="sec-input" placeholder="ቢያንስ 8 ቁምፊ">
+      <label for="secNew2" style="font-size:12px;font-weight:700;">አዲሱን ይለፍ ቃል ይድገሙ</label>
+      <input type="password" id="secNew2" class="sec-input" placeholder="ድጋሚ ያስገቡ">
+      <div style="display:flex;gap:8px;">
+        ${forced ? '' : '<button type="button" class="sec-btn" id="secCancelChg" style="background:#64748B;">ሰርዝ</button>'}
+        <button type="button" class="sec-btn" id="secSaveChg">አስቀምጥና ቀጥል</button>
+      </div>
+    `;
+    if (!forced) {
+      document.getElementById('secCancelChg').onclick = () => { overlay.style.display = 'none'; resetIdle(); };
+    }
+    document.getElementById('secSaveChg').onclick = async () => {
+      const p1 = document.getElementById('secNew1').value;
+      const p2 = document.getElementById('secNew2').value;
+      const err = document.getElementById('secChangeErr');
+      if (p1.length < 8) { err.textContent = 'ይለፍ ቃሉ ቢያንስ 8 ቁምፊ መሆን አለበት።'; return; }
+      if (p1 !== p2) { err.textContent = 'ሁለቱ ይለፍ ቃሎች አይዛመዱም።'; return; }
+      const c = loadCfg() || {};
+      c.pwHash = await sha256(p1);
+      c.mustChange = false;
+      c.fails = 0;
+      c.lockUntil = 0;
+      saveCfg(c);
+      addAudit('ይለፍ ቃል ተቀየረ', 'አስተዳዳሪ አዲስ የተመሰጠረ (SHA-256) ይለፍ ቃል አዘጋጀ', 'OK');
+      overlay.style.display = 'none';
+      resetIdle();
+    };
+  }
+
+  window.bszRequireAdmin = function (title, detail, onSuccess) {
+    pendingAdminCb = { title, detail, onSuccess };
+    document.getElementById('adminAuthTitle').textContent = title + ' — ይለፍ ቃል ይጠየቃል';
+    document.getElementById('adminAuthMsg').textContent = detail;
+    document.getElementById('adminAuthErr').textContent = '';
+    document.getElementById('adminAuthPw').value = '';
+    document.getElementById('adminAuthModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('adminAuthPw').focus(), 40);
+  };
+
+  function closeAdminAuth() {
+    pendingAdminCb = null;
+    document.getElementById('adminAuthModal').style.display = 'none';
+  }
+  document.getElementById('adminAuthCancel').onclick = closeAdminAuth;
+  const verifyAdmin = async () => {
+    if (!pendingAdminCb) return;
+    const c = loadCfg();
+    const h = await sha256(document.getElementById('adminAuthPw').value);
+    if (c && h === c.pwHash) {
+      const { title, detail, onSuccess } = pendingAdminCb;
+      addAudit(title, detail, 'APPROVED');
+      closeAdminAuth();
+      onSuccess();
+    } else {
+      addAudit('የተከለከለ ሙከራ', pendingAdminCb.title + ' — የተሳሳተ ይለፍ ቃል', 'DENIED');
+      document.getElementById('adminAuthErr').textContent = 'የተሳሳተ የአስተዳዳሪ ይለፍ ቃል!';
+    }
+  };
+  document.getElementById('adminAuthOk').onclick = verifyAdmin;
+  document.getElementById('adminAuthPw').addEventListener('keydown', e => { if (e.key === 'Enter') verifyAdmin(); });
+
+  document.getElementById('btnLockApp').onclick = () => {
+    addAudit('መቆለፍ', 'መተግበሪያው በአስተዳዳሪ ተቆለፈ', 'LOCK');
+    showLogin();
+  };
+  document.getElementById('btnChangePwFab').onclick = () => {
+    window.bszRequireAdmin('ይለፍ ቃል መቀየር', 'የአሁኑን የአስተዳዳሪ ይለፍ ቃል ያረጋግጡ።', () => showChangePassword(false));
+  };
+  document.getElementById('btnOpenAudit').onclick = () => {
+    let logs = [];
+    try { logs = JSON.parse(localStorage.getItem(AUDIT_KEY)) || []; } catch (e) {}
+    document.getElementById('auditTbody').innerHTML = logs.length
+      ? logs.map((l, i) => `<tr><td>${i+1}</td><td style="white-space:nowrap;">${escSec(l.ts)}</td><td><strong>${escSec(l.action)}</strong></td><td>${escSec(l.detail)}</td><td>${escSec(l.status)}</td></tr>`).join('')
+      : '<tr><td colspan="5" style="text-align:center;color:#64748B;">ምንም የኦዲት መዝገብ የለም</td></tr>';
+    document.getElementById('auditModal').style.display = 'flex';
+  };
+  document.getElementById('btnCloseAudit').onclick = () => { document.getElementById('auditModal').style.display = 'none'; };
+  document.getElementById('btnExportAuditCsv').onclick = () => {
+    let logs = [];
+    try { logs = JSON.parse(localStorage.getItem(AUDIT_KEY)) || []; } catch (e) {}
+    const rows = [['#', 'ቀንና ሰዓት (ኢ.አ.አ.)', 'ተግባር', 'ዝርዝር', 'ሁኔታ']];
+    logs.forEach((l, i) => rows.push([i + 1, l.ts, l.action, l.detail, l.status]));
+    const csv = '\uFEFF' + rows.map(r => r.map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `bench_sheko_audit_log_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  showLogin();
+})();
+</script>
+
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
