@@ -114,6 +114,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private data class KpiSpec(
+    val label: String,
+    val value: String,
+    val subtitle: String,
+    val accent: Color
+)
+
 @Composable
 fun TrafficApp(viewModel: TrafficViewModel) {
     val context = LocalContext.current
@@ -476,11 +483,11 @@ fun TrafficApp(viewModel: TrafficViewModel) {
                                 .navigationBarsPadding(),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            // Centered fluid container for wide tablets
+                            // Centered fluid container for wide tablets, laptops & desktops
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .widthIn(max = 1100.dp)
+                                    .widthIn(max = 1280.dp)
                                     .align(Alignment.CenterHorizontally),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
@@ -556,46 +563,50 @@ fun TrafficApp(viewModel: TrafficViewModel) {
                                     recT += c.total; recU += c.used
                                 }
 
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
-                                ) {
-                                    KpiCard(
-                                        label = "ጠቅላላ ጥፋቶች",
-                                        value = EthDateUtils.fmtMoney(scopedViolations.size),
-                                        subtitle = "6+ ወር ያለፉ፡ ${EthDateUtils.fmtMoney(sixMoCount)}",
-                                        accentColor = Teal700
-                                    )
-                                    KpiCard(
-                                        label = "ጠቅላላ የተሰበሰበ (ብር)",
-                                        value = EthDateUtils.fmtMoney(paidFine + paidInt),
-                                        subtitle = "ዋና፡ ${EthDateUtils.fmtMoney(paidFine)} • ወለድ፡ ${EthDateUtils.fmtMoney(paidInt)}",
-                                        accentColor = Emerald700
-                                    )
-                                    KpiCard(
-                                        label = "ያልተከፈለ ጠቅላላ (ብር)",
-                                        value = EthDateUtils.fmtMoney(unpaidFine + unpaidInt),
-                                        subtitle = "ዋና፡ ${EthDateUtils.fmtMoney(unpaidFine)} • ወለድ፡ ${EthDateUtils.fmtMoney(unpaidInt)}",
-                                        accentColor = Rose700
-                                    )
-                                    KpiCard(
-                                        label = "የቅጣት ፓድ (ተቀጣ/ጠቅ.)",
-                                        value = "$padU / $padT",
-                                        subtitle = "ፓዶች፡ ${scopedPads.size} (ተቆጣጣሪ)",
-                                        accentColor = Teal700
-                                    )
-                                    KpiCard(
-                                        label = "ክፍያ ደረሰኝ (ተከፈለ/ጠቅ.)",
-                                        value = "$recU / $recT",
-                                        subtitle = "ፓዶች፡ ${scopedReceipts.size} (ገንዘብ ያዥ)",
-                                        accentColor = Blue700
-                                    )
-                                    KpiCard(
-                                        label = "ያልተመለሱ ሰነዶች",
-                                        value = EthDateUtils.fmtMoney(heldItemsCount),
-                                        subtitle = "ከጠቅላላ የተያዙ",
-                                        accentColor = Amber700
-                                    )
+                                val kpiItems = listOf(
+                                    KpiSpec("ጠቅላላ ጥፋቶች", EthDateUtils.fmtMoney(scopedViolations.size), "6+ ወር ያለፉ፡ ${EthDateUtils.fmtMoney(sixMoCount)}", Teal700),
+                                    KpiSpec("ጠቅላላ የተሰበሰበ (ብር)", EthDateUtils.fmtMoney(paidFine + paidInt), "ዋና፡ ${EthDateUtils.fmtMoney(paidFine)} • ወለድ፡ ${EthDateUtils.fmtMoney(paidInt)}", Emerald700),
+                                    KpiSpec("ያልተከፈለ ጠቅላላ (ብር)", EthDateUtils.fmtMoney(unpaidFine + unpaidInt), "ዋና፡ ${EthDateUtils.fmtMoney(unpaidFine)} • ወለድ፡ ${EthDateUtils.fmtMoney(unpaidInt)}", Rose700),
+                                    KpiSpec("የቅጣት ፓድ (ተቀጣ/ጠቅ.)", "$padU / $padT", "ፓዶች፡ ${scopedPads.size} (ተቆጣጣሪ)", Teal700),
+                                    KpiSpec("ክፍያ ደረሰኝ (ተከፈለ/ጠቅ.)", "$recU / $recT", "ፓዶች፡ ${scopedReceipts.size} (ገንዘብ ያዥ)", Blue700),
+                                    KpiSpec("ያልተመለሱ ሰነዶች", EthDateUtils.fmtMoney(heldItemsCount), "ከጠቅላላ የተያዙ", Amber700)
+                                )
+
+                                if (isExpanded) {
+                                    // Balanced 3x2 grid on laptops, desktops & tablets (no horizontal scrollbar needed)
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                        kpiItems.chunked(3).forEach { rowItems ->
+                                            Row(
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                rowItems.forEach { item ->
+                                                    KpiCard(
+                                                        label = item.label,
+                                                        value = item.value,
+                                                        subtitle = item.subtitle,
+                                                        accentColor = item.accent,
+                                                        flexibleWidth = true,
+                                                        modifier = Modifier.weight(1f)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                                    ) {
+                                        kpiItems.forEach { item ->
+                                            KpiCard(
+                                                label = item.label,
+                                                value = item.value,
+                                                subtitle = item.subtitle,
+                                                accentColor = item.accent
+                                            )
+                                        }
+                                    }
                                 }
 
                                 // Active Tab Screen

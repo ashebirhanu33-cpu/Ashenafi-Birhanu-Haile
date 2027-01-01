@@ -92,14 +92,15 @@ fun KpiCard(
     value: String,
     subtitle: String,
     accentColor: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    flexibleWidth: Boolean = false
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         tonalElevation = 1.dp,
-        modifier = modifier.width(166.dp)
+        modifier = if (flexibleWidth) modifier else modifier.width(166.dp)
     ) {
         Column(
             modifier = Modifier
